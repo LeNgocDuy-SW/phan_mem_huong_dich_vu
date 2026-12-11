@@ -1,0 +1,736 @@
+[
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.8. Đặc tả các trường dữ liệu và điều kiện hợp lệ"
+  },
+  {
+    "type": "p",
+    "text": "Mỗi đối tượng trao đổi được xác định bằng tên trường, kiểu dữ liệu và điều kiện nghiệp vụ. Pydantic kiểm tra hình dạng request trước khi thực hiện xử lý. Sau bước này, service tiếp tục kiểm tra các điều kiện phụ thuộc dữ liệu, chẳng hạn món có tồn tại, bàn có đang được người khác sử dụng, giao dịch có khớp số tiền hoặc người gọi có sở hữu đơn. Hai lớp kiểm tra có mục đích khác nhau: payload đúng kiểu chưa đủ để kết luận thao tác được phép."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Đối tượng / trường",
+      "Kiểu và ràng buộc đầu vào",
+      "Cách sử dụng"
+    ],
+    "rows": [
+      [
+        "Credentials.username",
+        "string, 3–60 ký tự",
+        "Dùng làm tên đăng nhập và định danh tài khoản trong bản hiện tại."
+      ],
+      [
+        "Credentials.password",
+        "string, 3–200 ký tự",
+        "Chỉ nhận trong thao tác xác thực; dữ liệu lưu là password_hash có salt."
+      ],
+      [
+        "Registration.full_name",
+        "string, 1–100 ký tự",
+        "Đăng ký bổ sung họ tên; vai trò được backend gán CUSTOMER."
+      ],
+      [
+        "ProfileUpdate.full_name",
+        "string, 1–100 sau trim",
+        "Chỉ sửa họ tên; từ chối trường ngoài như username hoặc role."
+      ],
+      [
+        "PasswordUpdate",
+        "current_password và new_password, mỗi chuỗi 3–200 ký tự",
+        "Từ chối trường ngoài; kiểm tra mật khẩu hiện tại; mật khẩu mới phải khác mật khẩu hiện tại."
+      ],
+      [
+        "CreateOrder.table_number",
+        "integer, 1–100",
+        "Bàn thuộc phạm vi lựa chọn của sản phẩm demo; kiểm tra quyền gọi món trên bàn tại Order."
+      ],
+      [
+        "CreateOrder.items",
+        "array, 1–50 phần tử",
+        "Mỗi phần tử có item_id > 0 và quantity từ 1–100."
+      ],
+      [
+        "Reservation.order_id",
+        "string, 1–100 ký tự",
+        "Khóa nghiệp vụ của lần giữ kho; items dùng cùng cấu trúc dòng món."
+      ],
+      [
+        "Stock.available_quantity",
+        "integer, 0–100000",
+        "Lượng còn tuyệt đối do KITCHEN đặt lại, không phải số lượng cộng thêm."
+      ],
+      [
+        "Charge.order_id / amount",
+        "order_id: string; amount: integer > 0",
+        "Order truyền tổng tiền đã nhận từ Inventory; một đơn không được đổi amount khi đã có transaction."
+      ],
+      [
+        "TableStatus.status",
+        "EMPTY hoặc OCCUPIED",
+        "Chỉ KITCHEN được cập nhật; EMPTY bị từ chối nếu bàn còn đơn chưa hoàn tất."
+      ],
+      [
+        "Order Status.status",
+        "string; kiểm tra cặp chuyển trạng thái tại runtime",
+        "Chỉ chấp nhận CONFIRMED → PREPARING hoặc PREPARING → COMPLETED."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Giới hạn quantity áp dụng cho từng dòng đầu vào. Inventory gộp các dòng có cùng item_id trước khi kiểm tra tồn, vì vậy không nên diễn giải rằng tổng một món sau gộp luôn bị giới hạn ở 100. Backend không nhận tên món hoặc đơn giá do khách cung cấp để làm căn cứ tính tiền. Inventory lấy các giá trị này từ menu_items rồi tạo dòng kết quả gồm item_id, item_name, quantity và unit_price; tổng tiền là tổng các tích quantity × unit_price."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Dữ liệu trả về",
+      "Trường chính",
+      "Ý nghĩa thiết kế"
+    ],
+    "rows": [
+      [
+        "PublicUser",
+        "user_id, username, full_name, role",
+        "Loại bỏ password_hash khỏi giao diện công khai."
+      ],
+      [
+        "MenuItemResult",
+        "id, name, price, available_quantity, version",
+        "available_quantity không âm; price là số nguyên VNĐ; version phục vụ cập nhật có điều kiện."
+      ],
+      [
+        "ReservationResult",
+        "status, total_amount, quantities, items, created_at nếu có",
+        "quantities ánh xạ mã món dạng chuỗi sang lượng đã giữ; items là snapshot giá/tên."
+      ],
+      [
+        "OrderResult",
+        "id, user_id, table_number, items, total_amount, status, payment_tx_id, correlation_id",
+        "items có thể rỗng và total_amount bằng 0 khi bước giữ kho chưa rõ kết quả."
+      ],
+      [
+        "Thông tin phục hồi đơn",
+        "requested_items, workflow_step, reason, created_at",
+        "Lưu trong snapshot JSON; đủ căn cứ tra cứu hoặc tiếp tục cùng thao tác nghiệp vụ."
+      ],
+      [
+        "PaymentTransactionResult",
+        "tx_id, order_id, amount, status; gateway_ref_id và created_at nếu có",
+        "Trạng thái PENDING/SUCCESS/FAILED/UNKNOWN_TIMEOUT được tách khỏi HTTP status."
+      ],
+      [
+        "TableResult",
+        "number, status, can_order, is_yours, active_orders, can_release",
+        "Cho client quyết định thao tác phù hợp mà không trả danh tính khách hoặc danh sách mã đơn của người khác."
+      ]
+    ]
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.9. Tổ chức lưu trữ và tính toàn vẹn trong từng dịch vụ"
+  },
+  {
+    "type": "p",
+    "text": "Mô hình vật lý được triển khai trong services/common/models.py và services/common/runtime.py. Bảng records có khóa chính id kiểu VARCHAR(200) và cột data kiểu TEXT bắt buộc. Các khóa có tiền tố giúp phân biệt loại bản ghi trong Order: order: cho đơn, idem:v2: cho claim chống lặp và table: cho trạng thái bàn. Các service khác dùng mã nghiệp vụ tương ứng làm khóa records. Việc dùng chung cấu trúc bảng không làm dữ liệu trở thành dùng chung: mỗi service kết nối database riêng và tự quyết định nội dung của mình."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Bảng",
+      "Các trường vật lý đáng chú ý",
+      "Quan hệ và ràng buộc hiện có"
+    ],
+    "rows": [
+      [
+        "users",
+        "id: string(200); username: string(60); password_hash: text; role: string(20); full_name: string(100)",
+        "id là khóa chính; username có unique. user_id trong JSON được dùng để liên hệ đơn."
+      ],
+      [
+        "menu_items",
+        "id: integer; name: string(100); price: integer; available_quantity: integer; version: integer",
+        "id khóa chính; các trường bắt buộc; CHECK available_quantity >= 0."
+      ],
+      [
+        "inventory_reservations",
+        "id; order_id: string(100); item_id: integer; quantity: integer; status: string(40); created_at: string(40)",
+        "Mỗi dòng phản ánh một món trong bản giữ; id ghép order_id và item_id."
+      ],
+      [
+        "orders",
+        "id; user_id: string(60); table_number: integer; total_amount: integer; status: string(40); payment_tx_id: string(100); correlation_id: string(100); created_at: string(40)",
+        "id khóa chính. requested_items và workflow_step không phải cột của bảng orders."
+      ],
+      [
+        "order_items",
+        "id; order_id: string(100); item_id: integer; item_name: string(100); quantity: integer; unit_price: integer",
+        "Dòng món chụp tên và giá; id ghép mã đơn và vị trí dòng."
+      ],
+      [
+        "idempotency_keys",
+        "id; key: string(200); request_hash: string(64); response_status: integer; response_body: text; created_at: string(40)",
+        "key có unique; snapshot records lưu thêm order_id để tìm đơn khi phục hồi."
+      ],
+      [
+        "transactions",
+        "id; order_id: string(100); amount: integer; status: string(40); gateway_ref_id: string(100); created_at: string(40)",
+        "id tương ứng tx_id; order_id có unique trong phạm vi Payment."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Một lần write thực hiện chiếu dữ liệu vào bảng nghiệp vụ trước khi upsert records trên cùng connection và transaction. Nếu transaction lỗi, cả hai phần cùng rollback; không có hai lần commit riêng cho snapshot và bảng chiếu. Khi khởi tạo database, runtime có thể chiếu lại các snapshot đã có. Tuy nhiên, các bảng không được khai báo đầy đủ khóa ngoại, NOT NULL và CHECK cho mọi quy tắc nghiệp vụ; một phần tính toàn vẹn đang do API và transaction bảo đảm. Mô hình quan hệ trong báo cáo vì thế phải phân biệt liên hệ logic với ràng buộc SQL đã thực sự khai báo."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.10. Danh mục đầy đủ các thao tác API"
+  },
+  {
+    "type": "p",
+    "text": "Hệ thống hiện có 26 thao tác nghiệp vụ: Auth 6, Inventory 6, Order 8, Payment 3 và Gateway 3. Ngoài ra có 5 thao tác GET /health, mỗi backend một thao tác. Tính cả health là 31 thao tác ứng dụng; /docs, /redoc và /openapi.json là giao diện tài liệu được framework cung cấp. Trong bảng, JWT là Bearer token; nội bộ là X-Internal-Token; chủ đơn là CUSTOMER có user_id trùng đơn."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Mã / Method",
+      "Đường dẫn đầy đủ",
+      "Quyền; kết quả chính"
+    ],
+    "rows": [
+      [
+        "A01 POST",
+        "/api/v1/auth/register",
+        "Công khai; 201 username/role; 409 trùng tài khoản."
+      ],
+      [
+        "A02 POST",
+        "/api/v1/auth/login",
+        "Công khai; 200 token và hồ sơ; 401 sai thông tin."
+      ],
+      [
+        "A03 GET",
+        "/api/v1/auth/me",
+        "JWT; 200 hồ sơ của chính tài khoản."
+      ],
+      [
+        "A04 PATCH",
+        "/api/v1/auth/me",
+        "JWT; 200 họ tên đã cập nhật; 422 dữ liệu sai."
+      ],
+      [
+        "A05 POST",
+        "/api/v1/auth/password",
+        "JWT; 200 UPDATED; 400 mật khẩu hiện tại sai hoặc mới trùng cũ."
+      ],
+      [
+        "A06 GET",
+        "/api/v1/auth/verify",
+        "JWT; 200 claims gồm user_id, role, exp."
+      ],
+      [
+        "I01 GET",
+        "/api/v1/menu",
+        "Công khai; 200 danh sách món và tồn hiện tại."
+      ],
+      [
+        "I02 PATCH",
+        "/api/v1/menu/{item_id}/stock",
+        "KITCHEN; 200 UPDATED; 404 món không có."
+      ],
+      [
+        "I03 POST",
+        "/api/v1/inventory/reserve",
+        "Nội bộ; 200 reservation; 409 thiếu món, không đủ kho hoặc payload xung đột."
+      ],
+      [
+        "I04 GET",
+        "/api/v1/inventory/reservations/{order_id}",
+        "Nội bộ; 200 bản giữ; 404 chưa có."
+      ],
+      [
+        "I05 POST",
+        "/api/v1/inventory/confirm",
+        "Nội bộ; 200 CONFIRMED; 404 không có; 409 đã RELEASED."
+      ],
+      [
+        "I06 POST",
+        "/api/v1/inventory/release",
+        "Nội bộ; 200 RELEASED; 404 không có; gọi lặp không cộng kho thêm."
+      ],
+      [
+        "O01 GET",
+        "/api/v1/tables",
+        "JWT; 200 trạng thái tổng hợp các bàn 1–100."
+      ],
+      [
+        "O02 PATCH",
+        "/api/v1/tables/{number}",
+        "KITCHEN; 200 bàn mới; 409 trả bàn còn đơn chưa xong."
+      ],
+      [
+        "O03 POST",
+        "/api/v1/orders",
+        "CUSTOMER và key; 201 đơn mới, replay có thể 200; 400 key sai; 409 xung đột."
+      ],
+      [
+        "O04 GET",
+        "/api/v1/orders",
+        "JWT; 200 các đơn theo phạm vi quyền."
+      ],
+      [
+        "O05 GET",
+        "/api/v1/orders/{oid}",
+        "JWT; 200 đơn; 403 khác chủ nếu không phải KITCHEN; 404 không có."
+      ],
+      [
+        "O06 PATCH",
+        "/api/v1/orders/{oid}/status",
+        "KITCHEN; 200 đơn; 400 cặp chuyển không hợp lệ."
+      ],
+      [
+        "O07 POST",
+        "/api/v1/orders/{oid}/cancel",
+        "Chủ đơn; 200 trạng thái; 400 không thể hủy; 503/504 khi release chưa xong."
+      ],
+      [
+        "O08 POST",
+        "/api/v1/orders/{oid}/reconcile",
+        "Chủ đơn; 200 kết quả hiện tại, kể cả khi vẫn chưa rõ."
+      ],
+      [
+        "P01 POST",
+        "/api/v1/payments/charge",
+        "Nội bộ; 200 SUCCESS, 402 FAILED, 504 UNKNOWN_TIMEOUT/PENDING; 409 sai amount."
+      ],
+      [
+        "P02 GET",
+        "/api/v1/payments/transactions/{tx_id}/verify",
+        "Nội bộ; 200 transaction; 404 không có."
+      ],
+      [
+        "P03 GET",
+        "/api/v1/payments/orders/{order_id}/verify",
+        "Nội bộ; 200 transaction hiện có; 404 chưa có; không tự charge."
+      ],
+      [
+        "G01 POST",
+        "/charge",
+        "Nội bộ; 200 kết quả; 402 từ chối trong mode FAIL."
+      ],
+      [
+        "G02 GET",
+        "/transactions/{tx_id}",
+        "Nội bộ; 200 SUCCESS/FAILED/PENDING; chưa có hoặc chưa sẵn sàng trả PENDING."
+      ],
+      [
+        "G03 POST",
+        "/notifications",
+        "Nội bộ; 200 DELIVERED và order_id từ JSON; mô phỏng thông báo."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Các API có body vẫn chịu kiểm tra 422; API bảo vệ JWT có thể trả 401/403 và API nội bộ có thể trả 403 nếu token không đúng. Bảng chỉ nêu lỗi đặc thù để tránh lặp lại trên từng dòng. Với response chưa rõ, client phải kết hợp mã HTTP và trạng thái nghiệp vụ. Đặc biệt, 201 Order.create có thể mang PAYMENT_UNKNOWN hoặc CANCELLED; 200 reconcile có thể giữ nguyên trạng thái chờ. Cách đọc này tránh hiển thị thành công thanh toán chỉ vì request HTTP được xử lý thành công."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.11. Máy trạng thái của đơn, bản giữ kho và giao dịch"
+  },
+  {
+    "type": "p",
+    "text": "Trạng thái đơn biểu diễn kết quả nghiệp vụ; workflow_step ghi bước điều phối gần nhất. Cùng PAYMENT_UNKNOWN có thể là đang chờ charge, thiếu tx_id hoặc chưa rõ kết quả xác nhận kho. Các trạng thái có thể phục hồi gồm PENDING, INVENTORY_UNKNOWN, PAYMENT_UNKNOWN và COMPENSATION_PENDING. Order chỉ cập nhật checkpoint khi đơn còn ở nhóm này, nên phản hồi đến muộn không đưa đơn đã xác nhận, đang hủy, đã hủy hoặc bếp đã tiếp nhận về bước trước."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Trạng thái / chuyển tiếp",
+      "Điều kiện",
+      "Tác động cần hoàn tất"
+    ],
+    "rows": [
+      [
+        "Khởi tạo → PENDING / RESERVING",
+        "Khách hợp lệ, key được claim, bàn có thể đặt",
+        "Lưu requested_items và claim trước lời gọi Inventory."
+      ],
+      [
+        "PENDING → INVENTORY_UNKNOWN",
+        "Reserve gặp lỗi vận chuyển, 5xx hoặc kết quả không đủ tin cậy",
+        "Giữ mã đơn/yêu cầu gốc; tra bản giữ trước khi tiếp tục."
+      ],
+      [
+        "Reserve thành công → PENDING / STOCK_RESERVED",
+        "Bản giữ có items và tổng tiền nguyên dương",
+        "Lưu snapshot rồi yêu cầu Payment."
+      ],
+      [
+        "Yêu cầu Payment → PAYMENT_UNKNOWN",
+        "Checkpoint được ghi trước charge; kết quả chưa chắc chắn",
+        "Không giải phóng suất chỉ do timeout."
+      ],
+      [
+        "Payment SUCCESS → CONFIRMED",
+        "Inventory.confirm đã trả kết quả thành công",
+        "Chuyển workflow_step COMPLETE, cho bếp nhận."
+      ],
+      [
+        "Payment FAILED → CANCELLED",
+        "Inventory.release đã thành công",
+        "Hoàn suất và kết thúc với reason PAYMENT_FAILED."
+      ],
+      [
+        "Payment FAILED → COMPENSATION_PENDING",
+        "Release lỗi hoặc chưa biết kết quả",
+        "Tiếp tục bù trừ thông qua phục hồi; chưa kết luận đã trả kho."
+      ],
+      [
+        "Reserve 409 → CANCELLED",
+        "Xung đột món/suất trong bước reserve",
+        "Không charge; create trả 409 Stock unavailable."
+      ],
+      [
+        "CONFIRMED → CANCELLING → CANCELLED",
+        "Chủ đơn yêu cầu hủy, release hoàn tất",
+        "Lưu ý định hủy trước HTTP; gọi lại an toàn."
+      ],
+      [
+        "CONFIRMED → PREPARING → COMPLETED",
+        "KITCHEN thực hiện đúng từng bước",
+        "Không cho khách hủy từ PREPARING hoặc COMPLETED."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Reservation có ba trạng thái RESERVED, CONFIRMED, RELEASED. Reserve đã trừ suất, vì vậy confirm chỉ xác nhận bản giữ và không trừ thêm. Release cộng lại lượng đã giữ từ RESERVED hoặc CONFIRMED; nếu đã RELEASED thì trả hiện trạng. Payment có PENDING khi claim đã ghi, SUCCESS hoặc FAILED khi kết quả rõ, UNKNOWN_TIMEOUT khi phản hồi không xác định. Hai trạng thái cuối rõ ràng SUCCESS/FAILED được bảo vệ khỏi ghi đè bởi phản hồi charge đến muộn. Các máy trạng thái này phối hợp qua mã đơn, không qua một bản ghi trạng thái dùng chung."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.12. Đặc tả các ca sử dụng cốt lõi"
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Ca sử dụng",
+      "Tiền điều kiện và tác nhân",
+      "Luồng chính, ngoại lệ và hậu điều kiện"
+    ],
+    "rows": [
+      [
+        "UC01 — Xác thực và quản lý hồ sơ",
+        "Khách hoặc bếp có tài khoản; đăng ký mới dành cho khách.",
+        "Nhập thông tin → Auth kiểm tra hash → cấp JWT 8 giờ → đọc hồ sơ công khai. Sửa tên chỉ thay full_name; đổi mật khẩu phải đúng mật khẩu hiện tại. Thông tin sai trả 401/400; payload không hợp lệ trả 422. Hậu điều kiện: hồ sơ/mật khẩu đổi trong Auth, không sửa danh tính hoặc vai trò."
+      ],
+      [
+        "UC02 — Đặt món tại bàn",
+        "CUSTOMER đã đăng nhập, giỏ có món; bàn trống hoặc thuộc khách; key mới cho ý định mới.",
+        "Order claim key và bàn → giữ kho → tính tiền → charge → confirm → CONFIRMED. Không đủ suất trả 409 và không charge; thất bại thanh toán release; kết quả chưa rõ lưu unknown. Hậu điều kiện: có một đơn theo key, snapshot giá hợp lệ và trạng thái phản ánh kết quả từng bước."
+      ],
+      [
+        "UC03 — Đối soát đơn",
+        "Chủ đơn đã được ghi; đơn còn thuộc nhóm có thể phục hồi.",
+        "Đọc đơn → tra reservation nếu chưa rõ kho; nếu đã giữ thì tra Payment theo tx_id hoặc order_id → xác nhận hoặc hoàn suất theo kết quả. PENDING/lỗi tra cứu giữ trạng thái chờ. Hậu điều kiện: sử dụng lại mã nghiệp vụ, không tạo ý định đặt món mới."
+      ],
+      [
+        "UC04 — Hủy trước chế biến",
+        "CUSTOMER sở hữu đơn ở CONFIRMED hoặc CANCELLING.",
+        "Khóa/đọc đơn → lưu CANCELLING → gọi release → ghi CANCELLED. CANCELLED trả lại ngay; PREPARING/COMPLETED bị 400; release chưa xong cho phép gọi tiếp. Hậu điều kiện: suất được hoàn tối đa một lần, ý định hủy không bị mất."
+      ],
+      [
+        "UC05 — Tiếp nhận và hoàn tất món",
+        "KITCHEN đăng nhập; đơn đã CONFIRMED.",
+        "Đọc hàng đợi → chuyển PREPARING khi bắt đầu → COMPLETED khi xong. Mọi cặp chuyển khác bị 400; khách gọi endpoint bị 403. Hậu điều kiện: tiến độ chế biến cập nhật trong Order; không trừ kho thêm ở bước bếp."
+      ],
+      [
+        "UC06 — Điều hành kho và bàn",
+        "KITCHEN đăng nhập; món/bàn nằm trong phạm vi hợp lệ.",
+        "Sửa số suất qua Inventory; đánh OCCUPIED hoặc trả EMPTY qua Order. Tồn âm bị 422; món không có 404; còn đơn chưa hoàn tất thì trả bàn bị 409. Hậu điều kiện: cập nhật từng phạm vi dữ liệu, mọi client đọc lại cùng trạng thái tổng hợp."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Các ca sử dụng trên xác định thành công bằng hậu điều kiện dữ liệu thay vì chỉ dựa vào thông báo giao diện. Ví dụ UC02 phải có đơn và giao dịch tương ứng, kho giảm đúng lượng; UC04 phải kiểm tra kho sau hai lần hủy; UC03 phải giữ nguyên order_id và số giao dịch. Đây là cơ sở xây ca kiểm thử có khả năng phát hiện sai lệch giữa nhiều service."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.13. Trình tự hủy đơn và bù trừ trả suất"
+  },
+  {
+    "type": "p",
+    "text": "Hủy đơn được chia thành hai transaction của Order, với lời gọi Inventory nằm giữa. Transaction đầu khóa bản ghi đơn và lưu CANCELLING. Nếu tiến trình hoặc kết nối gặp lỗi sau đó, ý định hủy vẫn tồn tại để lần gọi sau tiếp tục. Inventory release dùng trạng thái của reservation làm căn cứ; nó không dựa vào số lần khách bấm nút. Transaction cuối chỉ chuyển CANCELLED khi kết quả hoàn suất đã được xác nhận."
+  },
+  {
+    "type": "code",
+    "text": "Khách → Order: POST orders/{oid}/cancel + JWT\nOrder: kiểm tra CUSTOMER, chủ đơn và trạng thái\n  nếu CANCELLED: trả hiện trạng\n  nếu không thuộc CONFIRMED/CANCELLING: trả 400\nOrder [transaction 1]: khóa đơn; ghi CANCELLING; commit\nOrder → Inventory: release(order_id, CUSTOMER_CANCELLED)\nInventory [transaction]: khóa reservation\n  nếu RELEASED: trả bản hiện có\n  nếu chưa RELEASED: cộng suất; ghi RELEASED; commit\nInventory → Order: kết quả release\nOrder [transaction 2]: đọc lại; nếu CANCELLING thì ghi CANCELLED\nOrder → Khách: trạng thái hiện tại"
+  },
+  {
+    "type": "p",
+    "text": "Trong nhánh thanh toán bị từ chối, release cũng được tái sử dụng nhưng lý do là PAYMENT_FAILED. Điều này thể hiện tính tái sử dụng của dịch vụ kho: Inventory chỉ chịu trách nhiệm trả lượng đã giữ cho mã đơn, không tự quyết định khách có được hủy hoặc thanh toán đã thất bại hay chưa. Những quyết định thuộc quy trình được giữ tại Order. Sự phân công đó giúp tránh đưa điều kiện của mọi luồng nghiệp vụ vào cùng service kho."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.14. Trình tự timeout, mất phản hồi và đối soát"
+  },
+  {
+    "type": "p",
+    "text": "Timeout là kết quả quan sát của bên gọi, không phải trạng thái cuối của giao dịch ở bên nhận. Khi Payment không nhận kết quả Gateway trong ba giây, Gateway có thể đã ghi SUCCESS trước đó. Khi Order không nhận được response Payment, tx_id có thể chưa đến Order dù Payment đã tạo transaction. Thiết kế do đó bổ sung tra theo order_id và chỉ sử dụng lại dữ liệu đã lưu để tiếp tục."
+  },
+  {
+    "type": "code",
+    "text": "reconcile(order_id):\n  xác thực chủ đơn; đọc snapshot Order\n  nếu đơn không thuộc RECOVERABLE: trả hiện trạng\n  nếu INVENTORY_UNKNOWN hoặc workflow_step = RESERVING:\n    GET Inventory/reservations/{order_id}\n    nếu có: dùng snapshot reservation và tiếp tục cùng đơn\n    nếu 404: reserve lại cùng order_id + requested_items\n    nếu lỗi: giữ INVENTORY_UNKNOWN\n  ngược lại:\n    nếu có tx_id: GET Payment/transactions/{tx_id}/verify\n    nếu thiếu tx_id: GET Payment/orders/{order_id}/verify\n    nếu SUCCESS: Inventory.confirm; chốt CONFIRMED khi thành công\n    nếu FAILED: Inventory.release; chốt CANCELLED khi thành công\n    nếu 404, thiếu tx_id và đủ đầu vào đã lưu:\n      charge lại cùng order_id + amount; Payment giữ claim duy nhất\n    nếu PENDING hoặc lỗi: giữ kết quả chưa rõ"
+  },
+  {
+    "type": "p",
+    "text": "Với bản giữ kho, 404 cho phép gửi lại cùng mã và yêu cầu; nếu request cũ đến muộn, claim trong Inventory vẫn gom về cùng bản giữ. Với thanh toán, tra cứu luôn đi trước quyết định replay; Payment claim order_id trước HTTP tới Gateway, nên hai request cùng đơn không được sinh hai lần thu. Hệ thống không suy diễn rằng một 404 quan sát được chứng minh mọi request cũ đều đã dừng. Cơ chế đúng dựa trên việc giữ nguyên mã và hiệu ứng idempotent ở phía nhận."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.15. Thuật toán kiểm soát cạnh tranh và chống lặp"
+  },
+  {
+    "type": "p",
+    "text": "Giữ kho sử dụng optimistic concurrency ở từng món và transaction cho toàn bộ đơn. Điều kiện version chống cập nhật dựa trên dữ liệu cũ; điều kiện số lượng ngăn tồn âm. Việc sắp item_id tạo thứ tự thao tác nhất quán. Nếu một update không thay đổi dòng nào, Inventory báo xung đột và transaction rollback, kể cả các món đã tạm trừ trong cùng transaction."
+  },
+  {
+    "type": "code",
+    "text": "reserve(order_id, lines):\n  quantities := gộp quantity theo item_id\n  BEGIN TRANSACTION\n  claim records(order_id) bằng INSERT ... ON CONFLICT DO NOTHING\n  nếu claim đã có:\n    so sánh quantities; khác thì 409, giống thì trả reservation cũ\n  với từng item_id tăng dần:\n    đọc món và version hiện tại\n    UPDATE menu_items\n      SET available_quantity = available_quantity - quantity,\n          version = version + 1\n      WHERE id = item_id AND version = version_đã_đọc\n            AND available_quantity >= quantity\n    nếu không cập nhật được: ROLLBACK và trả 409\n  lưu reservation + bảng chiếu trong cùng transaction\n  COMMIT; trả snapshot và tổng tiền"
+  },
+  {
+    "type": "p",
+    "text": "Order tạo khóa phạm vi bằng SHA-256 của cặp [user_id, key], thay vì nối chuỗi không phân định. Payload được JSON hóa với thứ tự khóa ổn định rồi băm; cùng key nhưng khác payload bị 409. Khi key đang xử lý, request lặp chờ hữu hạn hoặc lấy đơn hiện có để phục hồi. Không tạo key mới để thay thế một kết quả chưa rõ. Payment áp dụng quy tắc đơn giản hơn theo order_id: claim ghi bền trước lời gọi Gateway; amount khác bị xung đột, cùng amount trả transaction đã lưu."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.16. Quy tắc tổng hợp bàn và bảo vệ dữ liệu khách"
+  },
+  {
+    "type": "p",
+    "text": "Order xác định các đơn hiện tại của bàn bằng cách chọn cùng table_number, loại CANCELLED và loại mã đơn đã được nhân viên giải phóng trước đó. Bàn OCCUPIED nếu có cờ occupied hoặc còn đơn hiện tại. Khách được gọi thêm khi mọi đơn hiện tại thuộc chính mình; bàn được nhân viên đánh bận nhưng chưa có đơn không tự trở thành bàn của khách. active_orders đếm các đơn hiện tại chưa COMPLETED, do đó đơn unknown hoặc CANCELLING vẫn ngăn trả bàn."
+  },
+  {
+    "type": "p",
+    "text": "Khi trả EMPTY, Order lưu danh sách các mã đơn đã giải phóng trong records của bàn và xóa cờ occupied. Cách này giữ lịch sử đơn nhưng không để đơn COMPLETED cũ làm bàn bận vĩnh viễn. Bản ghi bàn được khóa trong cùng transaction nhận đơn hoặc cập nhật bàn; hai khách đến đồng thời phải đọc trạng thái sau khi giành khóa, thay vì cùng dựa vào ảnh trạng thái trống từ trước. Response chỉ công bố trạng thái và khả năng thao tác, phục vụ chọn bàn mà không tiết lộ chủ tài khoản."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.17. Liên kết thiết kế với tiêu chí nghiệm thu"
+  },
+  {
+    "type": "p",
+    "text": "Mỗi quyết định thiết kế cần có phép kiểm tra tương ứng. Ranh giới dịch vụ được kiểm tra bằng lời gọi HTTP giữa tiến trình, quyền sở hữu dữ liệu bằng cấu hình DB và đường truy cập mã nguồn, còn nhất quán được kiểm tra bằng trạng thái trước/sau. Một response CONFIRMED chưa đủ chứng minh không có thu trùng; phải đối chiếu số transaction Payment/Gateway và lượng kho. Tương tự, header correlation ở một endpoint chưa chứng minh toàn bộ chuỗi log; cần tìm cùng mã tại các service đã tham gia."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Quyết định thiết kế",
+      "Điều kiện nghiệm thu quan sát được"
+    ],
+    "rows": [
+      [
+        "Transaction giữ nhiều món",
+        "Một món không hợp lệ làm toàn bộ lần giữ rollback; các món hợp lệ trước đó không mất suất."
+      ],
+      [
+        "Idempotency theo người dùng và payload",
+        "Hai request đồng thời cùng key tạo cùng order_id; payload khác bị 409; khách khác không nhận đơn của nhau."
+      ],
+      [
+        "Payment claim trước Gateway",
+        "Mất phản hồi hoặc phục hồi đồng thời vẫn chỉ có một transaction/khoản thu cho order_id."
+      ],
+      [
+        "Đối soát theo mã nghiệp vụ",
+        "Mất tx_id tại Order vẫn tra được Payment theo order_id; không thu lại bằng đơn mới."
+      ],
+      [
+        "Bù trừ idempotent",
+        "Thanh toán FAIL hoặc hủy hoàn lại đúng lượng; gọi release/hủy lần hai không làm tăng kho."
+      ],
+      [
+        "Khóa bàn và trạng thái bếp",
+        "Hai khách cùng bàn chỉ một người được nhận; PREPARING không hủy được; đơn chưa rõ không cho trả bàn."
+      ],
+      [
+        "Hợp đồng API và quyền",
+        "OpenAPI đủ các route, response và header; gọi trực tiếp API sai quyền vẫn bị từ chối."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Những tiêu chí này làm cơ sở cho Chương 3: kiểm thử không chỉ chứng minh giao diện có nút đặt món hoặc bếp có thể đổi trạng thái, mà phải chỉ ra dữ liệu của các service vẫn tuân thủ quy tắc khi có tranh chấp, gửi lặp và phản hồi bị mất. Thiết kế hướng dịch vụ được thể hiện rõ nhất ở các trường hợp đó, nơi mỗi service tự bảo vệ dữ liệu và Order phối hợp các kết quả cục bộ thành trạng thái nghiệp vụ có thể giải thích."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.18. Ngữ nghĩa của header và mã lỗi"
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Header",
+      "Định dạng / phạm vi",
+      "Quy tắc xử lý"
+    ],
+    "rows": [
+      [
+        "Authorization",
+        "Bearer <JWT>",
+        "JWT chứa user_id, role và exp; mỗi service người dùng giải mã HS256 bằng secret cấu hình. Role được kiểm tra ở endpoint; sở hữu đơn được kiểm tra thêm bằng user_id."
+      ],
+      [
+        "X-Internal-Token",
+        "Chuỗi bí mật dùng giữa service",
+        "Inventory, Payment và Gateway từ chối 403 nếu thiếu/sai. Giá trị được so sánh bằng secrets.compare_digest. Client Flutter không phải caller cho những API nội bộ này."
+      ],
+      [
+        "X-Idempotency-Key",
+        "Chuỗi 1–128 ký tự, bắt buộc ở POST orders",
+        "Order kết hợp với user_id và hash payload thành claim riêng; request lặp cần giữ key và cùng payload. Khóa này nhận diện ý định nghiệp vụ, không dùng để tra log."
+      ],
+      [
+        "X-Correlation-ID",
+        "Chuỗi do caller cung cấp hoặc UUID middleware sinh",
+        "Trả trong response và được truyền trong headers khi Order gọi service phụ thuộc. Dùng nối các dòng log của một chuỗi request."
+      ],
+      [
+        "X-Mock-Mode",
+        "NORMAL, FAIL hoặc TIMEOUT",
+        "Được truyền qua các bước phục vụ diễn tập; mặc định NORMAL. Chỉ điều khiển Gateway mô phỏng, không đại diện lựa chọn phương thức thanh toán thật."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Mã lỗi được dùng theo tầng. 401 cho token người dùng thiếu, sai hoặc hết hạn. 403 cho vai trò, chủ đơn hoặc token nội bộ không phù hợp. 404 cho món, đơn, reservation hay transaction chưa có. 409 dành cho xung đột nghiệp vụ như tồn kho, bàn, idempotency payload hoặc amount. 422 báo request không qua kiểm tra hình dạng/giới hạn. 503 và 504 phản ánh dependency không sẵn hoặc timeout. Không nên chuyển 503 thành thông báo “hết món”: chỉ Inventory mới có căn cứ trả 409 cho xung đột/thiếu món. Payment.charge có response body dạng giao dịch ngay cả ở 402 hoặc 504; một client tổng quát không được giả định mọi lỗi đều là ErrorDetail."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.19. Quy tắc dữ liệu theo tình huống biên"
+  },
+  {
+    "type": "p",
+    "text": "Payload có thể hợp lệ về cấu trúc nhưng xung đột với trạng thái hiện tại. Ví dụ, `quantity=1` luôn qua ràng buộc dòng món, song vẫn có thể không đủ tồn; `table_number=4` nằm trong miền hợp lệ, song khách khác có thể đã chiếm bàn; `status=PREPARING` đúng kiểu chuỗi nhưng chỉ KITCHEN được phép chuyển đơn CONFIRMED sang bước này. Các trường hợp này trả lỗi theo nghiệp vụ, không phải lỗi cú pháp."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Biên kiểm tra",
+      "Dữ liệu đã qua Pydantic",
+      "Kiểm tra tiếp tại service"
+    ],
+    "rows": [
+      [
+        "Menu/stock",
+        "item_id nguyên dương; quantity 1–100; stock mới 0–100000",
+        "Món tồn tại; version còn đúng; available_quantity đủ; transaction gồm đủ các món."
+      ],
+      [
+        "Order/table",
+        "bàn 1–100; có ít nhất một và tối đa 50 dòng",
+        "JWT là CUSTOMER; key có độ dài đúng; bàn không bị khách khác chiếm; từng món đủ tồn; thanh toán được liên kết đúng đơn."
+      ],
+      [
+        "Hủy",
+        "order_id hợp lệ theo path và JWT có chữ ký",
+        "Người dùng là chủ đơn; trạng thái CONFIRMED/CANCELLING; release tồn có tồn tại và chưa hoàn trước đó."
+      ],
+      [
+        "Bếp",
+        "status là chuỗi JSON",
+        "role là KITCHEN; trạng thái hiện tại và trạng thái đích đúng một trong hai cạnh cho phép."
+      ],
+      [
+        "Payment",
+        "amount là integer dương",
+        "X-Internal-Token hợp lệ; order_id chưa bị claim hoặc amount trùng transaction đang tồn tại."
+      ],
+      [
+        "Bàn EMPTY",
+        "number 1–100 và status thuộc enum",
+        "role KITCHEN; active_orders bằng 0; lưu danh sách đơn đã giải phóng để lịch sử cũ không chiếm bàn lại."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Tổng tiền và tên món được lấy từ Inventory nhằm tránh lệch giá giữa client và server. Reservation giữ snapshot items; Order sao lưu snapshot đó vào đơn để Payment nhận tổng tiền và giao diện đọc một mức giá nhất quán. Nếu menu thay đổi sau thời điểm đặt, đơn cũ vẫn mang tên/đơn giá đã chụp. Nếu một món biến mất hoặc hết trong lúc đặt, Inventory trả xung đột và rollback cả lần giữ, không trả reservation một phần."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "2.20. Ranh giới trách nhiệm và phụ thuộc giữa các service"
+  },
+  {
+    "type": "p",
+    "text": "Auth quản lý danh tính và vai trò, không lưu đơn hàng. Mỗi service tự xác minh JWT bằng cùng một secret nên không cần gọi Auth cho từng request. Cách này giảm một lần gọi mạng, nhưng mọi service phải thống nhất secret và quy tắc thời hạn token. Token nội bộ bảo vệ lời gọi giữa các service và được kiểm tra riêng với JWT người dùng."
+  },
+  {
+    "type": "p",
+    "text": "Inventory quyết định lượng khả dụng, giá và snapshot món. Order quyết định ai được đặt/hủy, bàn nào có thể gọi thêm, thứ tự gọi Inventory/Payment và trạng thái cuối của quy trình. Payment quyết định trạng thái transaction và cách tra Gateway; Payment không tự xác nhận đơn hoặc trả kho. Gateway chỉ mô phỏng kết quả bên ngoài. Flutter tiêu thụ endpoint nghiệp vụ và không trực tiếp nối database. Khi có nhu cầu thay Gateway, điểm tích hợp chủ yếu là Payment, trong khi Order tiếp tục dùng hợp đồng charge/verify tương tự."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Quan hệ gọi",
+      "Dữ liệu đưa sang",
+      "Dữ liệu nhận về"
+    ],
+    "rows": [
+      [
+        "Flutter → Auth",
+        "username/password, full_name khi đăng ký",
+        "JWT, role, username và PublicUser."
+      ],
+      [
+        "Flutter → Inventory",
+        "Đọc menu; KITCHEN gửi available_quantity mới",
+        "MenuItemResult và trạng thái cập nhật."
+      ],
+      [
+        "Flutter → Order",
+        "table_number, item_id/quantity, JWT, idempotency key và correlation",
+        "OrderResult; danh sách đơn; trạng thái bàn; kết quả hủy/đối soát."
+      ],
+      [
+        "Order → Inventory",
+        "order_id và items; hoặc order_id cho confirm/release/lookup",
+        "ReservationResult gồm quantities, items, tổng tiền và trạng thái."
+      ],
+      [
+        "Order → Payment",
+        "order_id và total_amount; hoặc tx_id/order_id để verify",
+        "PaymentTransactionResult; không yêu cầu đọc DB Payment."
+      ],
+      [
+        "Payment → Gateway",
+        "tx_id, amount và header mode/correlation/token",
+        "Kết quả mô phỏng, mã tham chiếu hoặc PENDING khi chưa tra được."
+      ],
+      [
+        "Order → Gateway",
+        "order_id sau khi đã xác nhận, để gọi notifications",
+        "DELIVERED mô phỏng; không tham gia quyết định đơn."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Các service có timeout hữu hạn: Order chờ REST tối đa 10 giây, Payment chờ Gateway 3 giây. /health xác nhận tiến trình phản hồi, không chứng minh dependency hoặc database sẵn sàng."
+  }
+]

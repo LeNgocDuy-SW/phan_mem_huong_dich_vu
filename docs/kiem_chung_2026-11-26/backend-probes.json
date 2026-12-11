@@ -1,0 +1,221 @@
+{
+  "checked_at": "2026-11-26T01:28:16.164756+00:00",
+  "method": "FastAPI TestClient; private temporary SQLite; dependencies simulated at Order.call seam",
+  "scope": "Targeted diagnostic probes; not a full end-to-end HTTP or PostgreSQL test",
+  "command": "py -3.14 .runtime/audit-20261126/backend_probes.py",
+  "application_modified": false,
+  "demo_database_modified": false,
+  "probes": [
+    {
+      "scenario": "reserve_connection_lost",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "body": {
+          "table_number": 1,
+          "items": [
+            {
+              "item_id": 1,
+              "quantity": 1
+            }
+          ]
+        },
+        "idempotency_key": "reserve_connection_lost"
+      },
+      "create_http": 201,
+      "create_body": {
+        "id": "4ac84bea-cc95-4f5e-8d29-b3258279393e",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [],
+        "total_amount": 0,
+        "status": "PAYMENT_UNKNOWN",
+        "payment_tx_id": null,
+        "correlation_id": "reserve_connection_lost",
+        "created_at": "2026-11-26T01:28:16.426554+00:00",
+        "reason": "Dependent service unavailable; retry safely with the same key"
+      },
+      "reconcile_http": 200,
+      "reconcile_body": {
+        "id": "4ac84bea-cc95-4f5e-8d29-b3258279393e",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [],
+        "total_amount": 0,
+        "status": "PAYMENT_UNKNOWN",
+        "payment_tx_id": null,
+        "correlation_id": "reserve_connection_lost",
+        "created_at": "2026-11-26T01:28:16.426554+00:00",
+        "reason": "Dependent service unavailable; retry safely with the same key"
+      },
+      "replay_http": 200,
+      "replay_body": {
+        "id": "4ac84bea-cc95-4f5e-8d29-b3258279393e",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [],
+        "total_amount": 0,
+        "status": "PAYMENT_UNKNOWN",
+        "payment_tx_id": null,
+        "correlation_id": "reserve_connection_lost",
+        "created_at": "2026-11-26T01:28:16.426554+00:00",
+        "reason": "Dependent service unavailable; retry safely with the same key"
+      },
+      "new_dependency_calls_after_reconcile_and_replay": 0,
+      "observed_gap": "PAYMENT_UNKNOWN with null payment_tx_id; reconcile and replay perform no recovery calls",
+      "source": "services/order_service/app/main.py:56,68-79,117-118",
+      "dependency_calls": [
+        "http://localhost:8001/api/v1/inventory/reserve"
+      ]
+    },
+    {
+      "scenario": "payment_response_lost",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "body": {
+          "table_number": 1,
+          "items": [
+            {
+              "item_id": 1,
+              "quantity": 1
+            }
+          ]
+        },
+        "idempotency_key": "payment_response_lost"
+      },
+      "create_http": 201,
+      "create_body": {
+        "id": "be6d8e2b-fdde-43d7-823e-394acbe9a741",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [
+          {
+            "item_id": 1,
+            "item_name": "Pho",
+            "quantity": 1,
+            "unit_price": 75000
+          }
+        ],
+        "total_amount": 75000,
+        "status": "PAYMENT_UNKNOWN",
+        "payment_tx_id": null,
+        "correlation_id": "payment_response_lost",
+        "created_at": "2026-11-26T01:28:16.512494+00:00",
+        "reason": "Dependent service unavailable; retry safely with the same key"
+      },
+      "reconcile_http": 200,
+      "reconcile_body": {
+        "id": "be6d8e2b-fdde-43d7-823e-394acbe9a741",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [
+          {
+            "item_id": 1,
+            "item_name": "Pho",
+            "quantity": 1,
+            "unit_price": 75000
+          }
+        ],
+        "total_amount": 75000,
+        "status": "PAYMENT_UNKNOWN",
+        "payment_tx_id": null,
+        "correlation_id": "payment_response_lost",
+        "created_at": "2026-11-26T01:28:16.512494+00:00",
+        "reason": "Dependent service unavailable; retry safely with the same key"
+      },
+      "replay_http": 200,
+      "replay_body": {
+        "id": "be6d8e2b-fdde-43d7-823e-394acbe9a741",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [
+          {
+            "item_id": 1,
+            "item_name": "Pho",
+            "quantity": 1,
+            "unit_price": 75000
+          }
+        ],
+        "total_amount": 75000,
+        "status": "PAYMENT_UNKNOWN",
+        "payment_tx_id": null,
+        "correlation_id": "payment_response_lost",
+        "created_at": "2026-11-26T01:28:16.512494+00:00",
+        "reason": "Dependent service unavailable; retry safely with the same key"
+      },
+      "new_dependency_calls_after_reconcile_and_replay": 0,
+      "observed_gap": "PAYMENT_UNKNOWN with null payment_tx_id; reconcile and replay perform no recovery calls",
+      "source": "services/order_service/app/main.py:56,68-79,117-118",
+      "dependency_calls": [
+        "http://localhost:8001/api/v1/inventory/reserve",
+        "http://localhost:8003/api/v1/payments/charge"
+      ]
+    },
+    {
+      "scenario": "inventory_http_503",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "body": {
+          "table_number": 1,
+          "items": [
+            {
+              "item_id": 1,
+              "quantity": 1
+            }
+          ]
+        },
+        "idempotency_key": "inventory_http_503"
+      },
+      "create_http": 503,
+      "create_body": {
+        "detail": "Stock unavailable"
+      },
+      "persisted_order": {
+        "id": "7b88dbdd-0a37-4f61-8d9f-78e7c60df271",
+        "user_id": "auditcustomer",
+        "table_number": 1,
+        "items": [],
+        "total_amount": 0,
+        "status": "CANCELLED",
+        "payment_tx_id": null,
+        "correlation_id": "inventory_http_503",
+        "created_at": "2026-11-26T01:28:16.613323+00:00",
+        "reason": "OUT_OF_STOCK"
+      },
+      "observed_gap": "Inventory HTTP 503 is classified as Stock unavailable / CANCELLED / OUT_OF_STOCK",
+      "source": "services/order_service/app/main.py:62-66",
+      "dependency_calls": [
+        "http://localhost:8001/api/v1/inventory/reserve"
+      ]
+    }
+  ],
+  "openapi_probe": {
+    "operation": "POST /api/v1/orders",
+    "security": null,
+    "parameters": null,
+    "responses": {
+      "201": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    },
+    "observed_gap": "Required headers/auth are absent from OpenAPI; output schema is empty; business error responses are absent",
+    "source": "services/order_service/app/main.py:31-34; services/common/runtime.py:55-64"
+  }
+}

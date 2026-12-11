@@ -1,0 +1,3127 @@
+{
+  "info": {
+    "name": "Bếp Nhà — nghiệm thu SOA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Bộ yêu cầu API nghiệm thu Bếp Nhà. Có 9 folder độc lập, mỗi folder đăng nhập và dùng order_id/key riêng; chạy tuần tự trong folder hoặc toàn collection.\n\nQUAN TRỌNG: Chỉ chạy trên dữ liệu thử hoặc đã sao lưu. Bộ yêu cầu tạo đơn, tạo một tài khoản kiểm thử và cập nhật rồi khôi phục họ tên. Các đơn thử CONFIRMED được hủy dọn, nhưng luồng Bếp để lại một đơn COMPLETED và giảm một suất mỗi lượt. Không xóa dữ liệu hay reset tồn kho chung. Nếu dừng giữa chừng, các bước dọn cuối folder chưa được thực hiện. Cần món menu_item_id còn ít nhất một suất. Không chạy đồng thời với thao tác đổi tồn kho khác vì các assert so sánh trước/sau.\n\nImport docs/postman_environment.json, chọn environment và sửa auth_url/inventory_url/order_url/payment_url/gateway_url cùng internal_token theo cấu hình. customer_token và kitchen_token là biến riêng trong collection, không ghi đè lẫn nhau. X-Mock-Mode chỉ phục vụ demo. Timeout có tối đa 8 lần tra cứu cách 600ms, không tự gửi lại charge. Bộ kiểm tra dùng pm.test; Postman Runner/Newman có thể chạy các folder độc lập. Node runner kèm dự án chỉ hỗ trợ tập con API script đang dùng, không phải Postman Runtime/Newman.\n\nKhông tính Auth và Mock Gateway vào tối thiểu ba dịch vụ nghiệp vụ: quy trình chính dùng Order, Inventory, Payment."
+  },
+  "variable": [
+    {
+      "key": "auth_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "inventory_url",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "order_url",
+      "value": "http://localhost:8002"
+    },
+    {
+      "key": "payment_url",
+      "value": "http://localhost:8003"
+    },
+    {
+      "key": "gateway_url",
+      "value": "http://localhost:8004"
+    },
+    {
+      "key": "internal_token",
+      "value": "local-internal-token"
+    },
+    {
+      "key": "customer_username",
+      "value": "customer1"
+    },
+    {
+      "key": "customer_password",
+      "value": "123"
+    },
+    {
+      "key": "kitchen_username",
+      "value": "kitchen1"
+    },
+    {
+      "key": "kitchen_password",
+      "value": "123"
+    },
+    {
+      "key": "menu_item_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Xác thực và hồ sơ",
+      "description": "Xem/sửa/khôi phục hồ sơ. Không thay mật khẩu mẫu; nếu dừng giữa chừng sau PATCH, dùng bước khôi phục. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "profile · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('profile_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Xem hồ sơ gốc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/me",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const user = pm.response.json();",
+                  "pm.test('Chỉ trả thông tin công khai', function () { pm.expect(Object.prototype.hasOwnProperty.call(user, 'password_hash')).to.eql(false); });",
+                  "pm.collectionVariables.set('profile_original_name', user.full_name);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Sửa họ tên",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/me",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\": \"Khách kiểm thử API\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã lưu họ tên', function () { pm.expect(pm.response.json().full_name).to.eql('Khách kiểm thử API'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Khôi phục họ tên gốc",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/me",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\":{{profile_original_name_json}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('profile_original_name_json', JSON.stringify(pm.collectionVariables.get('profile_original_name')));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã khôi phục tên gốc', function () { pm.expect(pm.response.json().full_name).to.eql(pm.collectionVariables.get('profile_original_name')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Không tự cấp quyền bếp",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/me",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\": \"Không được phép\", \"role\": \"KITCHEN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Đổi mật khẩu sai bị từ chối",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/password",
+            "description": "Cố tình nhập sai mật khẩu hiện tại; không đổi mật khẩu tài khoản mẫu.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"current_password\": \"invalid-demo-password\", \"new_password\": \"not-applied-password\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Xác minh JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/verify",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('JWT thuộc khách', function () { pm.expect(pm.response.json().role).to.eql('CUSTOMER'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile · Sai mật khẩu đăng nhập",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"invalid-demo-password\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Đặt món thành công",
+      "description": "Chứng minh Order–Inventory–Payment, kiểm tra dữ liệu trước/sau, sau đó hủy dọn đơn thử. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "normal · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('normal_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('normal_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Tạo đơn NORMAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{normal_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái CONFIRMED', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('normal_order_id', result.id);",
+                  "pm.collectionVariables.set('normal_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Kho sau (-1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng -1', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('normal_stock_before')) + (-1)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Tra cứu giữ kho",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/reservations/{{normal_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Kho đã xác nhận', function () { pm.expect(pm.response.json().status).to.eql('CONFIRMED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Tra cứu thanh toán theo đơn",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{payment_url}}/api/v1/payments/orders/{{normal_order_id}}/verify",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Thanh toán thành công', function () { pm.expect(pm.response.json().status).to.eql('SUCCESS'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Hủy đơn riêng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{normal_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hủy', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "normal · Kho sau (+0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng +0', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('normal_stock_before')) + (0)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Thanh toán lỗi và bù trừ",
+      "description": "Mô phỏng từ chối thanh toán xác định; kiểm tra tồn kho trở về giá trị trước request. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "failure · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('failure_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "failure · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('failure_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "failure · Tạo đơn FAIL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{failure_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "FAIL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái CANCELLED', function () { pm.expect(result.status).to.eql('CANCELLED'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('failure_order_id', result.id);",
+                  "pm.collectionVariables.set('failure_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "failure · Kho sau (+0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng +0', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('failure_stock_before')) + (0)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "failure · Kho đã được trả",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/reservations/{{failure_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Chỉ hoàn kho sau lỗi xác định', function () { pm.expect(pm.response.json().status).to.eql('RELEASED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "failure · Giao dịch thất bại được lưu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{payment_url}}/api/v1/payments/orders/{{failure_order_id}}/verify",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('FAILED được lưu', function () { pm.expect(pm.response.json().status).to.eql('FAILED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Timeout và đối soát có giới hạn",
+      "description": "Giữ kho trong trạng thái chưa rõ, chỉ tra cứu đến kết quả xác định rồi mới hủy dọn đơn. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "timeout · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('timeout_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('timeout_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Tạo đơn TIMEOUT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{timeout_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "TIMEOUT"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái PAYMENT_UNKNOWN', function () { pm.expect(result.status).to.eql('PAYMENT_UNKNOWN'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('timeout_order_id', result.id);",
+                  "pm.collectionVariables.set('timeout_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Kho sau (-1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng -1', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('timeout_stock_before')) + (-1)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Tra cứu đến khi rõ kết quả",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{timeout_order_id}}/reconcile",
+            "description": "Đối soát tối đa 8 lần, cách 600ms. Không gửi lại charge; timeout không bị coi là thất bại."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Phản hồi đối soát ban đầu hợp lệ', function () { pm.expect(['PAYMENT_UNKNOWN', 'CONFIRMED'].includes(pm.response.json().status)).to.eql(true); });",
+                  "let attempts = 0;",
+                  "function waitForResult(result) {",
+                  "    if (result.status === 'CONFIRMED') {",
+                  "        pm.test('Đối soát cuối cùng CONFIRMED, không charge lại', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "        pm.collectionVariables.set('timeout_reconciled', 'yes');",
+                  "        return;",
+                  "    }",
+                  "    if (attempts >= 8) {",
+                  "        pm.test('Đối soát hoàn tất trong 8 lần tra cứu', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "        return;",
+                  "    }",
+                  "    attempts += 1;",
+                  "    setTimeout(function () {",
+                  "        pm.sendRequest({",
+                  "            url: pm.variables.replaceIn('{{order_url}}/api/v1/orders/{{timeout_order_id}}/reconcile'),",
+                  "            method: 'POST',",
+                  "            header: {'Authorization': 'Bearer ' + pm.collectionVariables.get('customer_token'), 'X-Correlation-ID': pm.variables.replaceIn('{{$guid}}')}",
+                  "        }, function (error, response) {",
+                  "            pm.test('Tra cứu lại không lỗi kết nối', function () { pm.expect(Boolean(error)).to.eql(false); });",
+                  "            if (error) { return; }",
+                  "            pm.test('Tra cứu lại HTTP 200', function () { pm.expect(response.code).to.eql(200); });",
+                  "            waitForResult(response.json());",
+                  "        });",
+                  "    }, 600);",
+                  "}",
+                  "waitForResult(pm.response.json());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Xác nhận trạng thái đơn sau đối soát",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{timeout_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đơn đã xác nhận', function () { pm.expect(pm.response.json().status).to.eql('CONFIRMED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Hủy đơn riêng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{timeout_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hủy', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "timeout · Kho sau (+0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng +0', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('timeout_stock_before')) + (0)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Hủy trước chế biến và chống hủy lặp",
+      "description": "Dùng đơn riêng, độc lập với đơn của luồng bếp; kiểm tra hoàn kho một lần. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "cancel · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cancel_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('cancel_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel · Tạo đơn NORMAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{cancel_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái CONFIRMED', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('cancel_order_id', result.id);",
+                  "pm.collectionVariables.set('cancel_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel · Hủy đơn riêng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{cancel_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hủy', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel · Hủy lại không hoàn kho trùng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{cancel_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hủy', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel · Kho sau (+0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng +0', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('cancel_stock_before')) + (0)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Quy trình bếp",
+      "description": "Luồng này để lại một đơn COMPLETED và tiêu thụ đúng một suất mỗi lần chạy; không tự reset kho chung. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "kitchen · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('kitchen_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Đăng nhập bếp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{kitchen_username}}\",\"password\":\"{{kitchen_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò KITCHEN', function () { pm.expect(result.role).to.eql('KITCHEN'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('kitchen_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('kitchen_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Tạo đơn NORMAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{kitchen_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái CONFIRMED', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('kitchen_order_id', result.id);",
+                  "pm.collectionVariables.set('kitchen_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Bắt đầu chế biến",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kitchen_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{kitchen_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"PREPARING\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đang chế biến', function () { pm.expect(pm.response.json().status).to.eql('PREPARING'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Khách không thể hủy khi đang chế biến",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{kitchen_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Không được nhảy lùi trạng thái",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kitchen_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{kitchen_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"CONFIRMED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Hoàn tất",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kitchen_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{kitchen_order_id}}/status",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"COMPLETED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hoàn tất', function () { pm.expect(pm.response.json().status).to.eql('COMPLETED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "kitchen · Kho sau (-1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng -1', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('kitchen_stock_before')) + (-1)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "description": "Key chỉ được tạo một lần ở bước đăng nhập của kịch bản và được dùng nguyên vẹn cho request replay. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "idem · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idem_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('idem_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Tạo đơn NORMAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{idem_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái CONFIRMED', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('idem_order_id', result.id);",
+                  "pm.collectionVariables.set('idem_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Gửi lại giữ nguyên key và payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{idem_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Cùng mã đơn', function () { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('idem_order_id')); });",
+                  "pm.test('Cùng mã giao dịch', function () { pm.expect(pm.response.json().payment_tx_id).to.eql(pm.collectionVariables.get('idem_tx_id')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Kho sau (-1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng -1', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('idem_stock_before')) + (-1)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Đổi payload cùng key bị từ chối",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{idem_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":2}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Hủy đơn riêng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{idem_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hủy', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idem · Kho sau (+0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng +0', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('idem_stock_before')) + (0)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "description": "Tạo một tài khoản thử riêng để kiểm tra ownership; tài khoản này được giữ làm minh chứng. Đơn được dọn bởi chính chủ. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "security · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('security_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Tạo đơn NORMAL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{security_key}}"
+              },
+              {
+                "key": "X-Mock-Mode",
+                "value": "NORMAL"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"table_number\":1,\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Trạng thái CONFIRMED', function () { pm.expect(result.status).to.eql('CONFIRMED'); });",
+                  "pm.test('Có mã đơn riêng cho kịch bản', function () { pm.expect(typeof result.id).to.eql('string'); });",
+                  "pm.collectionVariables.set('security_order_id', result.id);",
+                  "pm.collectionVariables.set('security_tx_id', result.payment_tx_id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Thiếu JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Khách không sửa kho",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu/{{menu_item_id}}/stock",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"available_quantity\": 50}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Không gọi API nội bộ thiếu token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/release",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"order_id\": \"should-not-exist\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Tạo khách thứ hai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/register",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{other_username}}\", \"password\": \"audit-only-123\", \"full_name\": \"Khách kiểm thử quyền sở hữu\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('other_username', 'audit_' + pm.variables.replaceIn('{{$guid}}').replace(/-/g, '').slice(0, 20));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đăng ký không tự có quyền bếp', function () { pm.expect(pm.response.json().role).to.eql('CUSTOMER'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Đăng nhập khách thứ hai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{other_username}}\", \"password\": \"audit-only-123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.collectionVariables.set('other_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Không đọc đơn người khác",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{security_order_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Không hủy đơn người khác",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{security_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Không đối soát đơn người khác",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{security_order_id}}/reconcile",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Danh sách chỉ có đơn chính chủ",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Không rò đơn của khách đầu tiên', function () { pm.expect(pm.response.json().some(x => x.id === pm.collectionVariables.get('security_order_id'))).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "security · Hủy đơn riêng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{order_url}}/api/v1/orders/{{security_order_id}}/cancel",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Đã hủy', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "description": "Giữ và trả một suất bằng API nội bộ; không phát sinh giao dịch thanh toán. Chạy theo thứ tự trong folder; có bước đăng nhập riêng và ID/key riêng.",
+      "item": [
+        {
+          "name": "reservation · Đăng nhập khách",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{auth_url}}/api/v1/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{customer_username}}\",\"password\":\"{{customer_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('reservation_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Đúng vai trò CUSTOMER', function () { pm.expect(result.role).to.eql('CUSTOMER'); });",
+                  "pm.test('Có access token', function () { pm.expect(typeof result.access_token).to.eql('string'); });",
+                  "pm.collectionVariables.set('customer_token', result.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Kho trước",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Món thử tồn tại và đủ suất', function () { pm.expect(Boolean(item && item.available_quantity >= 1)).to.eql(true); });",
+                  "pm.collectionVariables.set('reservation_stock_before', item.available_quantity);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Giữ kho trực tiếp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/reserve",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"order_id\":\"{{reservation_order_id}}\",\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('reservation_order_id', 'direct-' + pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('RESERVED', function () { pm.expect(pm.response.json().status).to.eql('RESERVED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Gửi lại giữ kho không trừ trùng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/reserve",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"order_id\":\"{{reservation_order_id}}\",\"items\":[{\"item_id\":{{menu_item_id}},\"quantity\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Vẫn RESERVED', function () { pm.expect(pm.response.json().status).to.eql('RESERVED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Kho sau (-1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng -1', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('reservation_stock_before')) + (-1)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Trả kho",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/release",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"order_id\": \"{{reservation_order_id}}\", \"reason\": \"POSTMAN_DEMO_CLEANUP\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('RELEASED', function () { pm.expect(pm.response.json().status).to.eql('RELEASED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Trả kho lần hai không cộng trùng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Internal-Token",
+                "value": "{{internal_token}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/inventory/release",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"order_id\": \"{{reservation_order_id}}\", \"reason\": \"POSTMAN_DEMO_CLEANUP\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "pm.test('Vẫn RELEASED', function () { pm.expect(pm.response.json().status).to.eql('RELEASED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reservation · Kho sau (+0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{inventory_url}}/api/v1/menu",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Có mã truy vết', function () { pm.expect(Boolean(pm.response.headers.get('X-Correlation-ID'))).to.eql(true); });",
+                  "const item = pm.response.json().find(x => x.id === Number(pm.variables.get('menu_item_id')));",
+                  "pm.test('Tồn kho thay đổi đúng +0', function () { pm.expect(item.available_quantity).to.eql(Number(pm.collectionVariables.get('reservation_stock_before')) + (0)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

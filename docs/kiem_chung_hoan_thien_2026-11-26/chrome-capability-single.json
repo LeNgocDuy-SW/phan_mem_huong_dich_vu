@@ -1,0 +1,8 @@
+{
+  "chrome_exists": true,
+  "target": "about:blank",
+  "exit_code": 4294930433,
+  "stdout": "",
+  "stderr": "[1126/085346.167:ERROR:third_party\\crashpad\\crashpad\\util\\win\\registration_protocol_win.cc:108] CreateFile: Access is denied. (0x5)\r\n[8088:1172:1126/085346.468:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:272] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[8088:11192:1126/085346.469:ERROR:chrome\\browser\\net\\system_network_context_manager.cc:1018] Cannot use V8 Proxy resolver in single process mode.\r\n[8088:11192:1126/085346.512:ERROR:chrome\\browser\\net\\system_network_context_manager.cc:1018] Cannot use V8 Proxy resolver in single process mode.\r\n[8088:15764:1126/085346.679:FATAL:mojo\\public\\cpp\\platform\\platform_channel.cc:112] Check failed: . : Access is denied. (0x5)\r\n[1126/085346.680:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:145] crash server failed to launch, self-terminating\r\n",
+  "screenshot_exists": false
+}

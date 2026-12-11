@@ -1,0 +1,5 @@
+.runtime
+.git
+frontend_flutter
+tests
+__pycache__

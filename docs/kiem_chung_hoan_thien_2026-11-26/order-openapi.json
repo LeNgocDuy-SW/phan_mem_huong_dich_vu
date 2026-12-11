@@ -1,0 +1,1627 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Order Orchestrator",
+    "version": "0.1.0",
+    "description": "Bếp Nhà — hợp đồng REST/JSON của dịch vụ order. Kiểu dữ liệu đầu vào lấy từ mô hình endpoint; đầu ra, lỗi, quyền và header được công bố trong services/common/contracts.py. Các dữ liệu thuộc phạm vi service; gọi chức năng service khác qua API. Đơn vị giá và số tiền là VNĐ."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Kiểm tra tiến trình dịch vụ",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Healthcheck nhẹ; không khẳng định các dịch vụ phụ thuộc đều sẵn sàng.",
+        "tags": [
+          "Health"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "summary": "Liệt kê đơn trong phạm vi được phép",
+        "operationId": "orders_api_v1_orders_get",
+        "responses": {
+          "200": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderResult"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu JWT, token không hợp lệ/hết hạn hoặc thông tin đăng nhập không đúng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "CUSTOMER chỉ nhận đơn của mình; KITCHEN nhận danh sách đơn để chế biến.",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Tạo đơn và điều phối kho–thanh toán",
+        "operationId": "create_api_v1_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yêu cầu không phù hợp quy tắc hiện tại: thiếu key, mật khẩu sai hoặc chuyển/hủy sai trạng thái.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu JWT, token không hợp lệ/hết hạn hoặc thông tin đăng nhập không đúng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò, không phải chủ dữ liệu hoặc token nội bộ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Xung đột nghiệp vụ: thiếu suất, payload khác trên cùng key hoặc thao tác đang xử lý.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Yêu cầu gửi lại cùng key/payload; trả đơn đã ghi nhận, không thu hay trừ kho trùng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Giữ kho, thanh toán rồi confirm/release. 201 xác nhận đã tạo tài nguyên đơn; phải đọc status nghiệp vụ (có thể chưa rõ kết quả). Gửi lại cùng key/payload không tạo đơn hay khoản thu mới; payload khác cùng key trả 409. Trước khi gửi một đơn mới, dùng đối soát cho đơn chưa rõ. Vai trò bắt buộc: CUSTOMER.",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-role": "CUSTOMER",
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Bắt buộc. Giữ nguyên key và payload khi gửi lại; thiếu/key dài quá 128 ký tự trả 400.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Mock-Mode",
+            "in": "header",
+            "required": false,
+            "description": "Chế độ demo được hỗ trợ. Dùng cùng chế độ khi tiếp tục một đơn chưa rõ kết quả.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "FAIL",
+                "TIMEOUT"
+              ],
+              "default": "NORMAL"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{oid}": {
+      "get": {
+        "summary": "Xem chi tiết đơn",
+        "operationId": "get_order_api_v1_orders__oid__get",
+        "parameters": [
+          {
+            "name": "oid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Oid"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu JWT, token không hợp lệ/hết hạn hoặc thông tin đăng nhập không đúng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò, không phải chủ dữ liệu hoặc token nội bộ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản, đơn, món, giao dịch hoặc bản giữ kho cần tra cứu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "CUSTOMER phải là chủ đơn; KITCHEN được xem đơn để thực hiện nghiệp vụ bếp.",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orders/{oid}/status": {
+      "patch": {
+        "summary": "Bếp chuyển trạng thái chế biến",
+        "operationId": "status_api_v1_orders__oid__status_patch",
+        "parameters": [
+          {
+            "name": "oid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Oid"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Status"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yêu cầu không phù hợp quy tắc hiện tại: thiếu key, mật khẩu sai hoặc chuyển/hủy sai trạng thái.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu JWT, token không hợp lệ/hết hạn hoặc thông tin đăng nhập không đúng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò, không phải chủ dữ liệu hoặc token nội bộ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản, đơn, món, giao dịch hoặc bản giữ kho cần tra cứu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Chỉ cho CONFIRMED → PREPARING → COMPLETED. Các cặp chuyển khác trả 400. Vai trò bắt buộc: KITCHEN.",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-role": "KITCHEN"
+      }
+    },
+    "/api/v1/orders/{oid}/cancel": {
+      "post": {
+        "summary": "Khách hủy đơn trước chế biến",
+        "operationId": "cancel_api_v1_orders__oid__cancel_post",
+        "parameters": [
+          {
+            "name": "oid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Oid"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yêu cầu không phù hợp quy tắc hiện tại: thiếu key, mật khẩu sai hoặc chuyển/hủy sai trạng thái.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu JWT, token không hợp lệ/hết hạn hoặc thông tin đăng nhập không đúng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò, không phải chủ dữ liệu hoặc token nội bộ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản, đơn, món, giao dịch hoặc bản giữ kho cần tra cứu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dịch vụ phụ thuộc chưa sẵn sàng hoặc bước xử lý chưa hoàn tất. Tra cứu kết quả trước khi quyết định thao tác tiếp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Dịch vụ phụ thuộc phản hồi quá thời hạn; thao tác có thể đã thực hiện. Tra cứu trạng thái trước khi gửi thao tác khác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Phải là chủ đơn. CONFIRMED → CANCELLING → CANCELLED; có thể tiếp tục CANCELLING, hủy lại CANCELLED không trả kho trùng. Không hủy khi PREPARING/COMPLETED. Bản demo hoàn kho, không hoàn tiền thật. Vai trò bắt buộc: CUSTOMER.",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-role": "CUSTOMER"
+      }
+    },
+    "/api/v1/orders/{oid}/reconcile": {
+      "post": {
+        "summary": "Tra cứu và phục hồi kết quả đơn",
+        "operationId": "reconcile_api_v1_orders__oid__reconcile_post",
+        "parameters": [
+          {
+            "name": "oid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Oid"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "Tùy chọn. Nếu thiếu, dịch vụ sinh mã và trả trong response header; truyền tiếp khi gọi dịch vụ khác.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Mock-Mode",
+            "in": "header",
+            "required": false,
+            "description": "Chế độ demo được hỗ trợ. Dùng cùng chế độ khi tiếp tục một đơn chưa rõ kết quả.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "FAIL",
+                "TIMEOUT"
+              ],
+              "default": "NORMAL"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả nghiệp vụ; xem các trường status trong body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu JWT, token không hợp lệ/hết hạn hoặc thông tin đăng nhập không đúng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò, không phải chủ dữ liệu hoặc token nội bộ không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy tài khoản, đơn, món, giao dịch hoặc bản giữ kho cần tra cứu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Mã truy vết của lần gọi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Chủ đơn tra cứu bước kho hoặc giao dịch theo mã đơn/tx_id đã lưu; không quyết định thất bại chỉ từ timeout. Có thể cần gọi lại nếu dependency vẫn chưa có kết quả; đọc status trong phản hồi. Vai trò bắt buộc: CUSTOMER.",
+        "tags": [
+          "Order"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-role": "CUSTOMER"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateOrder": {
+        "properties": {
+          "table_number": {
+            "type": "integer",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Table Number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "table_number",
+          "items"
+        ],
+        "title": "CreateOrder"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Line": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Item Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "title": "Line"
+      },
+      "Status": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Status"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ErrorDetail": {
+        "additionalProperties": true,
+        "properties": {
+          "detail": {
+            "description": "Nguyên nhân lỗi nghiệp vụ, xác thực hoặc kết nối.",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "HealthResult": {
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthResult",
+        "type": "object"
+      },
+      "PublicUser": {
+        "additionalProperties": true,
+        "properties": {
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "CUSTOMER",
+              "KITCHEN"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "full_name",
+          "role"
+        ],
+        "title": "PublicUser",
+        "type": "object"
+      },
+      "RegistrationResult": {
+        "additionalProperties": true,
+        "properties": {
+          "username": {
+            "title": "Username",
+            "type": "string"
+          },
+          "role": {
+            "const": "CUSTOMER",
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "role"
+        ],
+        "title": "RegistrationResult",
+        "type": "object"
+      },
+      "LoginResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "access_token": {
+            "description": "JWT HS256, thời hạn hiện tại 8 giờ.",
+            "title": "Access Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "CUSTOMER",
+              "KITCHEN"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicUser"
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "role",
+          "username",
+          "full_name",
+          "user"
+        ],
+        "title": "LoginResponse",
+        "type": "object"
+      },
+      "JWTClaims": {
+        "additionalProperties": true,
+        "properties": {
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "CUSTOMER",
+              "KITCHEN"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "exp": {
+            "description": "Unix timestamp hết hạn token.",
+            "title": "Exp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "role",
+          "exp"
+        ],
+        "title": "JWTClaims",
+        "type": "object"
+      },
+      "StatusUpdated": {
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "const": "UPDATED",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusUpdated",
+        "type": "object"
+      },
+      "MenuItemResult": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "description": "Giá một suất, đơn vị VNĐ.",
+            "title": "Price",
+            "type": "integer"
+          },
+          "available_quantity": {
+            "minimum": 0,
+            "title": "Available Quantity",
+            "type": "integer"
+          },
+          "version": {
+            "description": "Phiên bản phục vụ cập nhật kho có điều kiện.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "available_quantity",
+          "version"
+        ],
+        "title": "MenuItemResult",
+        "type": "object"
+      },
+      "OrderLineResult": {
+        "additionalProperties": true,
+        "properties": {
+          "item_id": {
+            "title": "Item Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "Đơn giá đã chốt từ Inventory, đơn vị VNĐ.",
+            "title": "Unit Price",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity",
+          "item_name",
+          "unit_price"
+        ],
+        "title": "OrderLineResult",
+        "type": "object"
+      },
+      "ReservationResult": {
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "enum": [
+              "RESERVED",
+              "CONFIRMED",
+              "RELEASED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "integer"
+          },
+          "quantities": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Ánh xạ item_id dạng chuỗi sang số suất đã giữ.",
+            "title": "Quantities",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderLineResult"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          }
+        },
+        "required": [
+          "status",
+          "total_amount",
+          "quantities",
+          "items"
+        ],
+        "title": "ReservationResult",
+        "type": "object"
+      },
+      "RequestedItem": {
+        "additionalProperties": true,
+        "properties": {
+          "item_id": {
+            "title": "Item Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "title": "RequestedItem",
+        "type": "object"
+      },
+      "OrderResult": {
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "table_number": {
+            "title": "Table Number",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderLineResult"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_amount": {
+            "description": "Tổng tiền VNĐ; có thể bằng 0 nếu chưa xác định được kết quả giữ kho.",
+            "title": "Total Amount",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "INVENTORY_UNKNOWN",
+              "PAYMENT_UNKNOWN",
+              "COMPENSATION_PENDING",
+              "CONFIRMED",
+              "CANCELLING",
+              "CANCELLED",
+              "PREPARING",
+              "COMPLETED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "payment_tx_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Tx Id"
+          },
+          "correlation_id": {
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          },
+          "requested_items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RequestedItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Dữ liệu yêu cầu đã lưu để phục hồi bước giữ kho.",
+            "title": "Requested Items"
+          },
+          "workflow_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Bước xử lý đã lưu; dùng khi đối soát hoặc tiếp tục có kiểm soát.",
+            "title": "Workflow Step"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "table_number",
+          "items",
+          "total_amount",
+          "status",
+          "payment_tx_id",
+          "correlation_id"
+        ],
+        "title": "OrderResult",
+        "type": "object"
+      },
+      "PaymentTransactionResult": {
+        "additionalProperties": true,
+        "properties": {
+          "tx_id": {
+            "title": "Tx Id",
+            "type": "string"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "SUCCESS",
+              "FAILED",
+              "UNKNOWN_TIMEOUT"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "gateway_ref_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Gateway Ref Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "tx_id",
+          "order_id",
+          "amount",
+          "status"
+        ],
+        "title": "PaymentTransactionResult",
+        "type": "object"
+      },
+      "GatewayResult": {
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "enum": [
+              "PENDING",
+              "SUCCESS",
+              "FAILED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Amount"
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Unix timestamp kết quả mô phỏng có thể được tra cứu.",
+            "title": "Ready At"
+          },
+          "gateway_ref_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Gateway Ref Id"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "GatewayResult",
+        "type": "object"
+      },
+      "NotificationResult": {
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "const": "DELIVERED",
+            "title": "Status",
+            "type": "string"
+          },
+          "order_id": {
+            "default": null,
+            "description": "Giá trị order_id từ body; endpoint mô phỏng hiện nhận JSON object tự do.",
+            "title": "Order Id"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "NotificationResult",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Đăng nhập Auth để nhận JWT; API kiểm tra vai trò và chủ dữ liệu."
+      },
+      "InternalToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Internal-Token",
+        "description": "Token giữa các dịch vụ từ INTERNAL_TOKEN. Không dùng JWT thay token nội bộ."
+      }
+    }
+  }
+}

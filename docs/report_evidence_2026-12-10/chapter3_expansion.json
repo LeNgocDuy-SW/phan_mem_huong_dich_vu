@@ -1,0 +1,252 @@
+[
+  {
+    "type": "heading",
+    "text": "3.8. Môi trường và phương án triển khai"
+  },
+  {
+    "type": "p",
+    "text": "Bếp Nhà được tổ chức thành các tiến trình có thể khởi động độc lập. Khi phát triển cục bộ, mỗi backend FastAPI chạy bằng Uvicorn trên một cổng riêng: Auth 8000, Menu & Inventory 8001, Order 8002, Payment 8003 và Mock Gateway 8004. Flutter Web được phục vụ ở cổng 8080. Máy khách gọi REST qua HTTP với dữ liệu JSON; API có thể được xem qua /docs, /openapi.json và kiểm tra trạng thái tiến trình qua /health. Các cổng là cấu hình demo, có thể thay đổi khi cô lập phiên thử nghiệm."
+  },
+  {
+    "type": "p",
+    "text": "Bản cục bộ mặc định tạo năm tệp SQLite riêng, mỗi backend khởi tạo schema do chính nó sở hữu. Order không truy vấn trực tiếp bảng Inventory hoặc Payment. Khi cần chạy lại demo sạch, scripts/reset_demo.py tạo một thư mục phiên mới bên dưới .runtime/demo-sessions, tạo năm cơ sở dữ liệu và sinh hướng dẫn. Công cụ từ chối thư mục đã tồn tại, kể cả thư mục rỗng; do đó thao tác này không xóa hoặc ghi đè phiên đang có. Mỗi backend có thể được chạy từ thư mục phiên với tham số --serve tương ứng. Cấu hình base-port 9100 dành cho phiên cô lập; để kết nối UI mặc định cần dùng cấu hình cổng 8000–8004."
+  },
+  {
+    "type": "code",
+    "text": "python -m pip install -r requirements.txt\npython scripts/start_local.py\n\ncd frontend_flutter\nflutter pub get\nflutter run -d chrome --web-port 8080"
+  },
+  {
+    "type": "p",
+    "text": "Launcher cục bộ được thiết kế để kiểm tra cổng, dependency, tiến trình và health của đủ năm backend trước khi báo khởi động thành công; thông tin PID và log được lưu trong .runtime. Khi dừng, dùng python scripts/start_local.py --stop để launcher xác minh tiến trình thuộc phiên trước khi kết thúc. Đây là đặc tính trong mã và được bao phủ bằng kiểm thử launcher; không đồng nghĩa mọi môi trường đều đã chạy stack này."
+  },
+  {
+    "type": "p",
+    "text": "Phương án đóng gói Docker Compose định nghĩa PostgreSQL 16, năm dịch vụ backend và frontend Nginx. Một instance PostgreSQL tạo năm database logic: auth_db, inventory_db, order_db, payment_db và gateway_db. Mỗi service nhận DATABASE_URL trỏ đúng database riêng; các URL gọi service được khai báo theo tên dịch vụ trên mạng Compose. Frontend được build bằng Flutter stable và phân phối tệp web qua Nginx ở cổng 8080. Volume pgdata giữ dữ liệu PostgreSQL. Cấu hình Compose là phương án triển khai có trong dự án; trong phiên kiểm chứng dùng báo cáo này, các tiến trình HTTP được chạy trên SQLite cô lập, còn Docker/PostgreSQL chưa được chạy nên chưa kết luận khả năng triển khai Docker đã nghiệm thu."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Bước",
+      "Thao tác",
+      "Kết quả mong đợi / kiểm tra"
+    ],
+    "rows": [
+      [
+        "1. Cài backend",
+        "Dùng cùng Python interpreter để cài requirements.txt và chạy launcher.",
+        "Dependencies cài được; launcher xác minh cổng và môi trường trước khi tạo tiến trình."
+      ],
+      [
+        "2. Khởi động dịch vụ",
+        "Chạy scripts/start_local.py ở thư mục gốc.",
+        "Năm health endpoint trả HTTP 200; log và PID được ghi cho phiên."
+      ],
+      [
+        "3. Khởi chạy UI",
+        "Trong frontend_flutter chạy flutter pub get và flutter run -d chrome --web-port 8080.",
+        "Flutter Web kết nối API_HOST, mặc định http://localhost, rồi gắn từng cổng dịch vụ."
+      ],
+      [
+        "4. Xác nhận API",
+        "Mở /health, /docs hoặc /openapi.json từng backend.",
+        "Health xác nhận tiến trình phản hồi; OpenAPI cho biết route và schema công bố."
+      ],
+      [
+        "5. Dừng đúng phiên",
+        "Chạy scripts/start_local.py --stop.",
+        "Launcher chỉ dừng tiến trình đã xác minh, không xử lý PID cũ không khớp."
+      ],
+      [
+        "6. Demo dữ liệu mới",
+        "Tạo tên session chưa tồn tại bằng scripts/reset_demo.py --target-dir ...; chạy từng --serve.",
+        "Có năm SQLite riêng và bộ seed; dữ liệu demo cũ được giữ nguyên."
+      ]
+    ]
+  },
+  {
+    "type": "heading",
+    "text": "3.9. Kịch bản nghiệm thu nghiệp vụ"
+  },
+  {
+    "type": "p",
+    "text": "Để kết quả có thể đối chiếu được, mỗi kịch bản phải dùng mã đơn và khóa idempotency riêng, ghi lại số lượng món trước thao tác rồi kiểm tra trạng thái Order, Inventory và Payment sau thao tác. Khi thử gửi lại, phải giữ cùng khóa và payload; đổi nội dung trên một khóa đã dùng là ca xung đột, không phải cách tạo đơn mới. Trong lần chạy HTTP cô lập hiện tại, sáu món demo được seed với 30 suất, sau các ca tranh suất và demo, số liệu tồn kho có biến động; vì vậy các số dưới đây mô tả quan hệ trước/sau của cùng một ca, không giả định một con số tồn kho tuyệt đối cho mọi lần chạy."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Ca",
+      "Dữ liệu / thao tác đầu vào",
+      "Kết quả mong đợi và tiêu chí kiểm tra",
+      "Bằng chứng hiện tại"
+    ],
+    "rows": [
+      [
+        "Đặt món thành công",
+        "Khách CUSTOMER gửi POST /api/v1/orders với table_number hợp lệ, danh sách món và X-Idempotency-Key mới. Order gọi reserve, charge, rồi confirm.",
+        "HTTP 201; Order CONFIRMED, có tổng tiền lấy từ Inventory và payment_tx_id; tồn kho giảm đúng số lượng; Payment chỉ có một giao dịch theo order_id.",
+        "16 test HTTP đạt gồm lifecycle và health/auth; assertion của luồng xác nhận trạng thái cuối."
+      ],
+      [
+        "Thanh toán thất bại",
+        "Tạo đơn mới với X-Mock-Mode: FAIL.",
+        "Payment báo FAILED; Order chuyển CANCELLED sau khi Inventory release; số lượng tồn trở lại mức trước ca; không được giữ đơn ở trạng thái thành công.",
+        "test_failed_compensates đạt; backend hồi quy cũng kiểm tra nhánh xử lý bù trừ."
+      ],
+      [
+        "Timeout có kết quả chưa rõ",
+        "Tạo đơn với X-Mock-Mode: TIMEOUT; đợi gateway sẵn kết quả, sau đó gọi reconcile trên chính order_id.",
+        "Ban đầu PAYMENT_UNKNOWN và suất vẫn được giữ để tránh bán vượt; reconcile tra giao dịch cũ, sau đó chuyển CONFIRMED nếu gateway xác nhận SUCCESS. Không tạo đơn hoặc charge mới tùy tiện.",
+        "test_timeout_reconcile đạt trong 16 ca HTTP; 12 test recovery cô lập kiểm tra các đường phục hồi."
+      ],
+      [
+        "Gửi lặp và xung đột payload",
+        "Gửi POST hai lần với cùng user, key và JSON; sau đó gửi cùng key nhưng đổi quantity.",
+        "Hai lần cùng payload dùng lại một order_id và không nhân đôi side effect; payload khác trả 409. Khóa được phân vùng theo người dùng.",
+        "test_idempotency_concurrent đạt; 9 backend regression đạt, trong đó có kiểm tra va chạm phạm vi khóa."
+      ],
+      [
+        "Tranh suất cuối",
+        "Đặt tồn món về 1, gửi đồng thời nhiều reservation cho các order_id riêng.",
+        "Chỉ một yêu cầu được giữ thành công; các yêu cầu còn lại nhận xung đột nghiệp vụ; số lượng không âm.",
+        "test_last_portion_concurrency đạt; assertion kiểm tra chính xác một thành công và chín xung đột trong nhóm 10 yêu cầu."
+      ],
+      [
+        "Hủy trước khi bếp nhận",
+        "Hủy một đơn CONFIRMED hai lần bằng API cancel.",
+        "Lần đầu trả kho và CANCELLED; lần gửi lại trả trạng thái hiện tại, không cộng tồn hai lần.",
+        "test_cancel_idempotent đạt; test release lặp kiểm tra không hoàn kho hai lần."
+      ],
+      [
+        "Quy trình bếp",
+        "Bếp dùng role KITCHEN đổi đơn CONFIRMED sang PREPARING rồi COMPLETED; thử hủy sau PREPARING.",
+        "Chuyển trạng thái hợp lệ được chấp nhận; hủy sau khi chế biến bắt đầu bị từ chối. Khách không thể gọi API cập nhật kho hoặc trạng thái bếp.",
+        "test_kitchen_lifecycle và test_rbac đạt."
+      ],
+      [
+        "Bàn ăn dùng chung",
+        "Hai khách xem GET /api/v1/tables; khách A chiếm bàn 1; khách B thử tạo đơn cùng bàn; bếp đánh dấu trả bàn.",
+        "Mảng có 100 bàn; người khác không thể đặt vào bàn đang dùng; thông tin trả về không làm lộ chủ đơn; bàn chỉ giải phóng khi điều kiện nghiệp vụ cho phép.",
+        "9 test_tables đạt; kiểm tra cập nhật dùng role bếp, yêu cầu cạnh tranh, trạng thái đơn chưa phân giải và tính lưu bền."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Một ca đặc biệt cần có trong trình diễn là mất phản hồi sau khi service đích đã commit. Chỉ kiểm tra mã HTTP đầu tiên sẽ không cho biết thao tác nghiệp vụ có được thực hiện hay chưa. Vì vậy phép thử phải ngắt phản hồi sau commit, đọc trạng thái Order ban đầu, gọi reconcile hoặc gửi lại cùng key, rồi đếm reservation và transaction. Kết quả mong muốn là Order phục hồi về trạng thái xác định nhưng vẫn chỉ có một reservation, một transaction Payment và một transaction Gateway cho đơn đó. Ca này phân biệt lỗi mạng với lỗi nghiệp vụ hết hàng."
+  },
+  {
+    "type": "heading",
+    "text": "3.10. Thiết kế bộ kiểm thử và kết quả chạy lại"
+  },
+  {
+    "type": "p",
+    "text": "Ngày 10/12/2026, bộ hồi quy backend được chạy lại trên bản nguồn hiện tại bằng Python 3.14 và pytest. Lệnh chọn các module regression, launcher, profile, recovery, API contract, Postman collection, reset demo và quản lý bàn; các fixture dùng SQLite tạm riêng, không cần chiếm các cổng dịch vụ đang phục vụ. Kết quả trong JUnit là 101 ca đạt, 0 thất bại và 0 lỗi. Phân rã dưới đây dựa trực tiếp vào các testcase trong backend-results.xml."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Module",
+      "Ca đạt",
+      "Nội dung trọng tâm"
+    ],
+    "rows": [
+      [
+        "test_api_contracts.py",
+        "21",
+        "Đối chiếu các route công bố, kiểu phản hồi, quyền, header, schema OpenAPI và phản hồi service thực tế."
+      ],
+      [
+        "test_backend_regressions.py",
+        "9",
+        "Chống lặp, xử lý lỗi kho, vòng đời đơn, quyền sở hữu, kho nguyên tử, tương tranh và phản hồi muộn."
+      ],
+      [
+        "test_postman_collection.py",
+        "5",
+        "Tính độc lập của kịch bản, dữ liệu và khóa; giới hạn timeout; cấu hình môi trường; kiểm tra parser script."
+      ],
+      [
+        "test_profile_api.py",
+        "22",
+        "Đăng nhập hồ sơ, lọc dữ liệu công khai, cập nhật tên, đổi mật khẩu, role/identity, validation và tương tranh."
+      ],
+      [
+        "test_recovery.py",
+        "12",
+        "Mất phản hồi trước/sau commit, tra cứu theo order_id, 503, giao dịch pending, JSON gateway sai, quyền và phục hồi đồng thời."
+      ],
+      [
+        "test_reset_demo.py",
+        "12",
+        "Từ chối target nguy hiểm hoặc đã tồn tại, seed năm DB riêng, lưu lỗi seed và kiểm tra dải cổng/service hợp lệ."
+      ],
+      [
+        "test_start_local.py",
+        "11",
+        "Không khởi động khi cổng bận hoặc dependency sai; timeout health; dừng tiến trình có xác minh; PID lỗi/cũ."
+      ],
+      [
+        "test_tables.py",
+        "9",
+        "100 bàn, quyền, riêng tư, lưu trạng thái, đơn unresolved, trả bàn và cạnh tranh hai khách."
+      ],
+      [
+        "Tổng",
+        "101",
+        "Các ca dùng database hoặc fixture riêng; không ghi trực tiếp vào dữ liệu demo hiện có."
+      ]
+    ]
+  },
+  {
+    "type": "code",
+    "text": "python -m pytest tests/test_backend_regressions.py tests/test_start_local.py tests/test_profile_api.py tests/test_recovery.py tests/test_api_contracts.py tests/test_postman_collection.py tests/test_reset_demo.py tests/test_tables.py -q -p no:cacheprovider --junitxml=docs/report_evidence_2026-12-10/backend-results.xml"
+  },
+  {
+    "type": "p",
+    "text": "Bộ HTTP tích hợp được chạy tiếp bằng scripts/verify_system.py. Tool tạo năm backend trên các cổng khả dụng động, cấu hình URL liên dịch vụ tới đúng tiến trình, dùng năm SQLite riêng và kiểm tra health trước khi gọi pytest. Kết quả chạy thực tế: 5/5 health endpoint trả HTTP 200; 16/16 ca HTTP đạt trong 91,79 giây; ba tình huống phục hồi transport đều đạt; toàn bộ tiến trình do công cụ tạo đã dừng khi kết thúc. Có một PytestAssertRewriteWarning cho anyio do module đã được import trước; cảnh báo không làm thay đổi exit code 0. Ba tình huống transport là bổ sung riêng, không tính gộp thành 19 test pytest."
+  },
+  {
+    "type": "code",
+    "text": "python scripts/verify_system.py --output .runtime/report-integration-2026-12-10"
+  },
+  {
+    "type": "p",
+    "text": "Ca transport thứ nhất làm mất phản hồi của Inventory sau khi reserve đã commit. Order ban đầu được ghi INVENTORY_UNKNOWN, sau đó reconcile truy vấn reservation theo order_id và tiếp tục quy trình; kết quả cuối CONFIRMED, tồn kho giảm một phần và số transaction Payment/Gateway bằng một. Ca thứ hai làm mất phản hồi sau charge: Order ghi PAYMENT_UNKNOWN, tra giao dịch bằng order_id để tìm tx_id và hoàn tất, không charge lần thứ hai. Ca thứ ba trả HTTP 503 cho reserve: Order vẫn giữ INVENTORY_UNKNOWN thay vì diễn giải 503 thành hết hàng; thao tác kiểm tra lại đưa đơn đến CONFIRMED. Cả ba ca kiểm tra thêm count giao dịch và số lượng tồn trước/sau."
+  },
+  {
+    "type": "p",
+    "text": "Bằng chứng chạy hiện tại nằm ở docs/report_evidence_2026-12-10/backend-tests.log và backend-results.xml; kết quả HTTP, log năm dịch vụ, schema OpenAPI và integration-results.xml ở thư mục live-integration. Summary do script ghi trường ngày mặc định cũ; thời điểm xác thực của lượt chạy này được xác định bằng thời gian tạo bản ghi trong payload/log ngày 10/12/2026, không lấy nhãn ngày tĩnh đó làm ngày chạy. Các bản sao báo cáo giữ log, JUnit, OpenAPI và summary, không bao gồm database phát sinh."
+  },
+  {
+    "type": "heading",
+    "text": "3.11. Ý nghĩa của kết quả kiểm thử đối với kiến trúc"
+  },
+  {
+    "type": "p",
+    "text": "Các ca tích hợp đối chiếu mã đơn trong Order với reservation của Inventory và giao dịch của Payment/Gateway sau lời gọi HTTP. Kiểm tra trạng thái và dữ liệu trước, sau request bổ sung căn cứ cho mã phản hồi của endpoint. Cấu hình database riêng, health endpoint và OpenAPI của từng service cho phép kiểm tra phạm vi dữ liệu và giao tiếp của các tiến trình."
+  },
+  {
+    "type": "p",
+    "text": "Nhóm test idempotency và concurrency chứng minh hệ thống xử lý lại request trong điều kiện mạng không chắc chắn: key xác định thao tác ban đầu, order_id làm khóa nghiệp vụ cho reserve/payment, và endpoint verify chỉ đọc kết quả hiện có. Ca sai payload trả 409 giúp phát hiện client tái sử dụng key không tương thích. Ca tranh suất cuối kiểm tra tính toàn vẹn ở Inventory, trong khi các test bàn xác định Order áp dụng quyền chiếm tài nguyên bàn. Những hành vi này cho thấy kiến trúc phân tán vẫn phải thiết kế phối hợp và bù trừ; tách service tự nó không cung cấp giao dịch ACID xuyên hệ thống."
+  },
+  {
+    "type": "p",
+    "text": "Kiểm thử hợp đồng kiểm tra API như điểm ghép nối giữa các thành phần. Order gọi Inventory và Payment qua HTTP, còn Flutter và Postman dùng cùng endpoint công bố. Các trường header như X-Internal-Token, X-Correlation-ID, X-Idempotency-Key và X-Mock-Mode hỗ trợ phân quyền nội bộ, truy vết, chống lặp và điều khiển kịch bản mô phỏng. Kết quả vì vậy vừa kiểm tra nghiệp vụ vừa kiểm tra thiết kế giao tiếp theo hợp đồng."
+  },
+  {
+    "type": "heading",
+    "text": "3.12. Kết luận xây dựng, phạm vi xác nhận và giới hạn"
+  },
+  {
+    "type": "p",
+    "text": "Sản phẩm nguồn hiện có giao diện khách và bếp bằng Flutter, năm backend FastAPI, bộ dữ liệu demo, hợp đồng API, kịch bản Postman, script khởi động cô lập và cấu hình Compose. Trong phiên kiểm chứng này, backend đã được xác minh bằng 101 test hồi quy, 16 ca HTTP tích hợp và ba tình huống mô phỏng lỗi đường truyền. Kết quả hỗ trợ nhận định rằng mô hình SOA được hiện thực qua các service độc lập có API REST và phạm vi dữ liệu riêng; Order chịu trách nhiệm điều phối quy trình, Inventory và Payment thực thi nghiệp vụ sở hữu của chúng."
+  },
+  {
+    "type": "p",
+    "text": "Thanh toán hiện đi qua Mock Gateway, chưa phải cổng thanh toán thương mại. Hủy đơn hoàn kho theo chính sách demo, chưa triển khai hoàn tiền thật. Health endpoint phản ánh khả năng phản hồi của tiến trình, không chứng minh mọi dependency sẵn sàng. Hệ thống có API reconcile do người dùng kích hoạt nhưng chưa có worker nền tự xử lý toàn bộ saga khi tiến trình chết. Các kiểm thử HTTP chạy trên SQLite cô lập; cấu hình PostgreSQL/Docker chưa được xác nhận bằng lần khởi chạy thực. Vì vậy báo cáo mô tả chính xác môi trường và kết quả đã quan sát, không suy rộng thành chứng nhận triển khai production."
+  },
+  {
+    "type": "p",
+    "text": "Các thủ tục kiểm thử có thể lặp lại từ README.md; đặc tả endpoint nằm trong docs/api_contracts.md; sơ đồ luồng trong docs/sequence_diagrams/flows.md; mô tả xử lý bàn trong docs/tables-verification.md. Các file bằng chứng của lượt chạy ngày 10/12/2026 được đặt riêng trong docs/report_evidence_2026-12-10 để phân biệt với các kết quả lịch sử. Nhóm cần bổ sung tên thành viên, lớp, giảng viên, phân công và xác nhận đóng góp từ hồ sơ thực tế trước khi nộp báo cáo."
+  }
+]

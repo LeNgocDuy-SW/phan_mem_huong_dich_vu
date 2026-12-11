@@ -1,0 +1,29 @@
+INFO:     Started server process [16552]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:63919 (Press CTRL+C to quit)
+INFO:soa:service=Mock External Gateway correlation=baf883c2-8d68-4df8-8059-3f5a8f1e078b method=GET path=/health status=200
+INFO:     127.0.0.1:63931 - "GET /health HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=1876e0dc-f9ac-4439-8a99-83ab1fbb1cd4 method=GET path=/openapi.json status=200
+INFO:     127.0.0.1:63931 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=b743dcfc-62a6-4b12-a7e3-e86e796820d4 method=POST path=/charge status=200
+INFO:     127.0.0.1:63953 - "POST /charge HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=b743dcfc-62a6-4b12-a7e3-e86e796820d4 method=POST path=/notifications status=200
+INFO:     127.0.0.1:63955 - "POST /notifications HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=9af22df6-fca8-4242-aa6c-92388d509b76 method=POST path=/charge status=402
+INFO:     127.0.0.1:63966 - "POST /charge HTTP/1.1" 402 Payment Required
+INFO:soa:service=Mock External Gateway correlation=7358c5d4-7dde-4c61-b7c8-83634af07de5 method=POST path=/charge status=200
+INFO:soa:service=Mock External Gateway correlation=3e2fefbb-f842-42db-bc2a-1d516d1d5492 method=GET path=/transactions/86498bd3-1748-48de-b91c-ea6607222930 status=200
+INFO:     127.0.0.1:63979 - "GET /transactions/86498bd3-1748-48de-b91c-ea6607222930 HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=f24ec1b7-4f86-4eb0-bf3e-c1ea25c69dbf method=POST path=/charge status=200
+INFO:     127.0.0.1:63985 - "POST /charge HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=f24ec1b7-4f86-4eb0-bf3e-c1ea25c69dbf method=POST path=/notifications status=200
+INFO:     127.0.0.1:63987 - "POST /notifications HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=e8932a03-f86a-422f-8b45-365935cc4a66 method=POST path=/charge status=200
+INFO:     127.0.0.1:63997 - "POST /charge HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=e8932a03-f86a-422f-8b45-365935cc4a66 method=POST path=/notifications status=200
+INFO:     127.0.0.1:63999 - "POST /notifications HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=1a27d4e9-5b26-46ea-8ffa-868aa74b101a method=POST path=/charge status=200
+INFO:     127.0.0.1:50915 - "POST /charge HTTP/1.1" 200 OK
+INFO:soa:service=Mock External Gateway correlation=1a27d4e9-5b26-46ea-8ffa-868aa74b101a method=POST path=/notifications status=200
+INFO:     127.0.0.1:50917 - "POST /notifications HTTP/1.1" 200 OK

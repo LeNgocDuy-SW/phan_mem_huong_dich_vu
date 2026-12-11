@@ -1,0 +1,122 @@
+INFO:     Started server process [16856]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:60927 (Press CTRL+C to quit)
+INFO:soa:service=Menu & Inventory correlation=ae5c1a64-4f00-4173-bb65-476f140d18b7 method=GET path=/health status=200
+INFO:     127.0.0.1:60949 - "GET /health HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=585dd2b4-ff18-46af-9345-898822e68ccb method=GET path=/openapi.json status=200
+INFO:     127.0.0.1:60949 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=2fa01068-4820-4bcc-8a5c-a225821c6954 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:60949 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=1aece0ac-2a29-46be-87c6-8ed492ceca03 method=PATCH path=/api/v1/menu/1/stock status=403
+INFO:     127.0.0.1:60956 - "PATCH /api/v1/menu/1/stock HTTP/1.1" 403 Forbidden
+INFO:soa:service=Menu & Inventory correlation=0c1f3a07-76a2-4695-be45-fc11a325e1ca method=POST path=/api/v1/inventory/release status=403
+INFO:     127.0.0.1:60959 - "POST /api/v1/inventory/release HTTP/1.1" 403 Forbidden
+INFO:soa:service=Menu & Inventory correlation=89c65ef3-9b84-46df-99dc-e2db942f0794 method=PATCH path=/api/v1/menu/1/stock status=200
+INFO:     127.0.0.1:60978 - "PATCH /api/v1/menu/1/stock HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=76f65018-dbe4-4295-9688-79bf242ea877 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61008 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=76f65018-dbe4-4295-9688-79bf242ea877 method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61029 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=5e2faed4-c920-40f6-9691-8e53b4924c90 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61048 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=c230ff11-dc3d-4a99-a99d-2a9bb8c13e2c method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61086 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=c230ff11-dc3d-4a99-a99d-2a9bb8c13e2c method=POST path=/api/v1/inventory/release status=200
+INFO:     127.0.0.1:61227 - "POST /api/v1/inventory/release HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=1b3a40f3-6710-49ea-b220-90848774f97b method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61229 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=12a8f57f-e357-4fc4-9469-b897a31a5eb0 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61231 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=7cf273d3-ae13-4957-aaaf-4d964d4d0b99 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61236 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=e3ef6cfb-8e09-4dad-8089-03795c34c94a method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61242 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=f6a1c84b-1fbd-4a31-8297-5611bda3717c method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61250 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=7ce5a54e-3207-4459-a8cb-d33408be17b6 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61255 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=7ce5a54e-3207-4459-a8cb-d33408be17b6 method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61261 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=2c3ee9b3-d16c-4829-8efc-4568bd3b9498 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61272 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=2c3ee9b3-d16c-4829-8efc-4568bd3b9498 method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61285 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=8c341739-5866-45f9-9201-15850a21def1 method=POST path=/api/v1/inventory/release status=200
+INFO:     127.0.0.1:61299 - "POST /api/v1/inventory/release HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=d54ebf64-007c-4746-adf7-01f5da68f54a method=PATCH path=/api/v1/menu/6/stock status=200
+INFO:     127.0.0.1:61304 - "PATCH /api/v1/menu/6/stock HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=09adfb59-c1f1-4e61-9e17-a84ddf9a0652 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61306 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=43b758a8-82c1-40fd-87b1-2560517bfb3d method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61309 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=5c94c17c-eac8-4a54-a8ed-5e59a24cda1d method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61310 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=be75d134-df3a-45b5-88dc-67eb4f9469e9 method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61307 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=9bf6104f-efc7-41dd-b18b-c593c951e886 method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61311 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=bd6f3be5-b767-4ed3-ae4f-0fbb6c4b7d4b method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61308 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=ffb7c4ce-7197-4f9f-bca3-8db74c21d547 method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61312 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=58f6c381-3675-41b5-b452-da73d70ca970 method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61314 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=a1ee28cd-5d8d-43b0-af1f-f7e404d5c156 method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61315 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=03040739-8a4d-4cd5-bbb8-480d46cdd585 method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61313 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=a0b1d38c-b519-408e-b6c6-1b3207ff7e25 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61358 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=a0b1d38c-b519-408e-b6c6-1b3207ff7e25 method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61368 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=8f614854-e78c-4808-8214-f57f25a878b0 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61372 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=f7e0a186-9bfb-4baa-923e-685a323d116d method=POST path=/api/v1/inventory/reserve status=409
+INFO:     127.0.0.1:61373 - "POST /api/v1/inventory/reserve HTTP/1.1" 409 Conflict
+INFO:soa:service=Menu & Inventory correlation=da15eae8-e24c-4b6b-86c4-44af2036966a method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61374 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=cc293bf7-1422-4706-8151-a629456710a8 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61376 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=d0a27485-9936-414a-875b-43a791f55254 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61378 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=6c5513de-2582-4133-ba95-809afc2cf4d5 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61379 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=0f8f6128-438d-4a17-a01c-0a706f5d0bec method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61380 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=cf75f908-325f-4bd3-9b5a-297a379677de method=POST path=/api/v1/inventory/release status=200
+INFO:     127.0.0.1:61381 - "POST /api/v1/inventory/release HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=af232a51-724d-4ef0-a727-36abd3f46662 method=POST path=/api/v1/inventory/release status=200
+INFO:     127.0.0.1:61382 - "POST /api/v1/inventory/release HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=7e36b7ef-7420-400e-886b-baa7a0a62400 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61383 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=63b38096-9ea1-4274-83c1-47c6d2d6a60f method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61385 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=reserve_reply_lost_after_commit method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61389 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=reserve_reply_lost_after_commit method=GET path=/api/v1/inventory/reservations/9f4344f0-ccbe-46ed-9b46-006a2e72909b status=200
+INFO:     127.0.0.1:61391 - "GET /api/v1/inventory/reservations/9f4344f0-ccbe-46ed-9b46-006a2e72909b HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=reserve_reply_lost_after_commit method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61399 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=a377d7fa-c1f5-44eb-841a-f7e9a0b469c9 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61400 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=a08b1d7a-4515-416d-ab06-1911c3a990a4 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61400 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=payment_reply_lost_after_charge method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61402 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=payment_reply_lost_after_charge method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61409 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=d2a9f943-b66a-4f23-b000-b0014765eed9 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61410 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=c005dde2-c21a-4d2a-829f-3916d0eecf2d method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61410 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=inventory_http503 method=GET path=/api/v1/inventory/reservations/ee8904fa-626d-4d43-9cf2-82cd748cdad8 status=404
+INFO:     127.0.0.1:61437 - "GET /api/v1/inventory/reservations/ee8904fa-626d-4d43-9cf2-82cd748cdad8 HTTP/1.1" 404 Not Found
+INFO:soa:service=Menu & Inventory correlation=inventory_http503 method=POST path=/api/v1/inventory/reserve status=200
+INFO:     127.0.0.1:61448 - "POST /api/v1/inventory/reserve HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=inventory_http503 method=POST path=/api/v1/inventory/confirm status=200
+INFO:     127.0.0.1:61472 - "POST /api/v1/inventory/confirm HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=fee1f49c-a1c0-4806-b824-b7f4ec215c62 method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61473 - "GET /api/v1/menu HTTP/1.1" 200 OK
+INFO:soa:service=Menu & Inventory correlation=533d5f4b-69f0-462d-9ece-054accc1841c method=GET path=/api/v1/menu status=200
+INFO:     127.0.0.1:61473 - "GET /api/v1/menu HTTP/1.1" 200 OK

@@ -1,0 +1,20 @@
+INFO:     Started server process [13952]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:60926 (Press CTRL+C to quit)
+INFO:soa:service=Identity & Auth correlation=398a17ca-6971-49e0-8646-c0d810cfb45e method=GET path=/health status=200
+INFO:     127.0.0.1:60947 - "GET /health HTTP/1.1" 200 OK
+INFO:soa:service=Identity & Auth correlation=4780ca95-3767-47b0-bbe9-a07f1c1accff method=GET path=/openapi.json status=200
+INFO:     127.0.0.1:60947 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:soa:service=Identity & Auth correlation=54ee2b7c-33d6-4f67-920a-4020f824c09a method=POST path=/api/v1/auth/login status=401
+INFO:     127.0.0.1:60952 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+INFO:soa:service=Identity & Auth correlation=76af412b-9a90-4d0e-a526-4bd7faf4a76e method=POST path=/api/v1/auth/login status=200
+INFO:     127.0.0.1:60954 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:soa:service=Identity & Auth correlation=c3f424de-db91-4baf-9bf3-a2c05c696607 method=POST path=/api/v1/auth/login status=200
+INFO:     127.0.0.1:60960 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:soa:service=Identity & Auth correlation=9d9c6e5d-27c1-4a05-aac7-bda01416388e method=POST path=/api/v1/auth/register status=201
+INFO:     127.0.0.1:61339 - "POST /api/v1/auth/register HTTP/1.1" 201 Created
+INFO:soa:service=Identity & Auth correlation=244fdbf1-a211-4186-8988-13c80e7920b7 method=POST path=/api/v1/auth/login status=200
+INFO:     127.0.0.1:61354 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:soa:service=Identity & Auth correlation=74032b99-de41-475e-a1ae-4fc59d824f76 method=POST path=/api/v1/auth/login status=200
+INFO:     127.0.0.1:61384 - "POST /api/v1/auth/login HTTP/1.1" 200 OK

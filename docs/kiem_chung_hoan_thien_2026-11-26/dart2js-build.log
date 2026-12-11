@@ -1,0 +1,12 @@
+Direct dart2js fallback; standard flutter build web did not complete in this environment.
+D:\flutter\bin\cache\dart-sdk\bin\dartaotruntime.exe D:\flutter\bin\cache\dart-sdk\bin\snapshots\dart2js_aot.dart.snapshot --platform-binaries=D:\flutter\bin\cache\flutter_web_sdk\kernel --invoker=flutter_tool -Ddart.vm.product=true -DFLUTTER_VERSION=3.44.9 -DFLUTTER_CHANNEL=stable -DFLUTTER_GIT_URL=https://github.com/flutter/flutter.git -DFLUTTER_FRAMEWORK_REVISION=6b182d2c75 -DFLUTTER_ENGINE_REVISION=5a2a6a42cc -DFLUTTER_DART_VERSION=3.12.2 -DFLUTTER_WEB_USE_SKIA=true -DFLUTTER_WEB_USE_SKWASM=false -DFLUTTER_WEB_CANVASKIT_URL=canvaskit/ --native-null-assertions --no-source-maps -O2 --minify --packages=D:\pt_phanmem_huong_dich_vu\frontend_flutter\.dart_tool\package_config.json -o D:\pt_phanmem_huong_dich_vu\.runtime\build_profile_web_stage\main.dart.js D:\pt_phanmem_huong_dich_vu\frontend_flutter\.dart_tool\flutter_build\a78b57763345f606abf04d2a615e3c25\main.dart
+file:///D:/flutter/packages/flutter/lib/src/widgets/widget_state.dart:1042:9:
+Hint: This 'noSuchMethod' implementation is guaranteed to throw an exception. The generated code will be smaller if it is rewritten.
+Rewrite to 'noSuchMethod(Invocation i) => super.noSuchMethod(i);'.
+  Never noSuchMethod(Invocation invocation) {
+        ^
+Compiled 44,221,386 input bytes (36,112,946 characters source) to 3,037,984 characters JavaScript in 59.5 seconds
+
+Compiler exit=0; elapsed=59.73s
+Published compiled runtime and profile-v3 bootstrap to frontend_flutter/build/web.
+Published compiled runtime and profile-v3 bootstrap to frontend_flutter/build/web.

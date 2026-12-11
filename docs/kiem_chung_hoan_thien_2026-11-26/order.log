@@ -1,0 +1,99 @@
+INFO:     Started server process [8780]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:60928 (Press CTRL+C to quit)
+INFO:soa:service=Order Orchestrator correlation=038fb716-3657-4e52-bcc7-8657a87ec354 method=GET path=/health status=200
+INFO:     127.0.0.1:60948 - "GET /health HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=d8c4b809-4bdd-464c-b3e7-63bc83165bc8 method=GET path=/openapi.json status=200
+INFO:     127.0.0.1:60948 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=672704da-4a5f-4c72-a438-62658dedcb76 method=GET path=/api/v1/orders status=401
+INFO:     127.0.0.1:60953 - "GET /api/v1/orders HTTP/1.1" 401 Unauthorized
+INFO:soa:service=Order Orchestrator correlation=35b024dc-0e25-471f-b5b5-8ea8677286b9 method=POST path=/api/v1/orders status=422
+INFO:     127.0.0.1:60988 - "POST /api/v1/orders HTTP/1.1" 422 Unprocessable Content
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=f3efb65c-732c-4bec-991e-3e884f74c4ec method=POST path=/api/v1/orders status=200
+INFO:     127.0.0.1:60997 - "POST /api/v1/orders HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60930/notifications "HTTP/1.1 200 OK"
+INFO:soa:service=Order Orchestrator correlation=76f65018-dbe4-4295-9688-79bf242ea877 method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:60996 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:soa:service=Order Orchestrator correlation=3a696332-6605-45f4-812c-081fd344d9cd method=POST path=/api/v1/orders status=409
+INFO:     127.0.0.1:61043 - "POST /api/v1/orders HTTP/1.1" 409 Conflict
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 402 Payment Required"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/release "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=c230ff11-dc3d-4a99-a99d-2a9bb8c13e2c method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61057 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 504 Gateway Timeout"
+INFO:soa:service=Order Orchestrator correlation=7cf273d3-ae13-4957-aaaf-4d964d4d0b99 method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61233 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:httpx:HTTP Request: GET http://127.0.0.1:60931/api/v1/payments/transactions/8ac0c3f2-3e9d-4107-aee3-e97b5ac11720/verify "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=f6a1c84b-1fbd-4a31-8297-5611bda3717c method=POST path=/api/v1/orders/0fa69606-dff8-4c81-9389-07e31e13e437/reconcile status=200
+INFO:     127.0.0.1:61245 - "POST /api/v1/orders/0fa69606-dff8-4c81-9389-07e31e13e437/reconcile HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60930/notifications "HTTP/1.1 200 OK"
+INFO:soa:service=Order Orchestrator correlation=7ce5a54e-3207-4459-a8cb-d33408be17b6 method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61252 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:soa:service=Order Orchestrator correlation=9c08abc2-3202-419d-b3c1-d63efb462fe4 method=PATCH path=/api/v1/orders/4e85eeef-d2a1-44e4-b870-d8a2fa5a597c/status status=200
+INFO:     127.0.0.1:61263 - "PATCH /api/v1/orders/4e85eeef-d2a1-44e4-b870-d8a2fa5a597c/status HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=77c9a8dd-5ac5-443d-b2da-be25621df6b7 method=POST path=/api/v1/orders/4e85eeef-d2a1-44e4-b870-d8a2fa5a597c/cancel status=400
+INFO:     127.0.0.1:61266 - "POST /api/v1/orders/4e85eeef-d2a1-44e4-b870-d8a2fa5a597c/cancel HTTP/1.1" 400 Bad Request
+INFO:soa:service=Order Orchestrator correlation=f19ed218-6973-4ca6-b169-95b134a6e292 method=PATCH path=/api/v1/orders/4e85eeef-d2a1-44e4-b870-d8a2fa5a597c/status status=200
+INFO:     127.0.0.1:61267 - "PATCH /api/v1/orders/4e85eeef-d2a1-44e4-b870-d8a2fa5a597c/status HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60930/notifications "HTTP/1.1 200 OK"
+INFO:soa:service=Order Orchestrator correlation=2c3ee9b3-d16c-4829-8efc-4568bd3b9498 method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61270 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/release "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=8c341739-5866-45f9-9201-15850a21def1 method=POST path=/api/v1/orders/ab4f3251-2c5a-4c0e-971e-5506626eb471/cancel status=200
+INFO:     127.0.0.1:61296 - "POST /api/v1/orders/ab4f3251-2c5a-4c0e-971e-5506626eb471/cancel HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=0248addc-7180-49f6-8b70-0fc1679b71fa method=POST path=/api/v1/orders/ab4f3251-2c5a-4c0e-971e-5506626eb471/cancel status=200
+INFO:     127.0.0.1:61302 - "POST /api/v1/orders/ab4f3251-2c5a-4c0e-971e-5506626eb471/cancel HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=test-trace method=GET path=/api/v1/orders status=200
+INFO:     127.0.0.1:61320 - "GET /api/v1/orders HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60930/notifications "HTTP/1.1 200 OK"
+INFO:soa:service=Order Orchestrator correlation=a0b1d38c-b519-408e-b6c6-1b3207ff7e25 method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61355 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:soa:service=Order Orchestrator correlation=01c58150-31eb-4432-b47a-6fa6bedcbb25 method=GET path=/api/v1/orders/fa81651f-a64e-4a39-a1fe-4f5bdf7eee8d status=403
+INFO:     127.0.0.1:61370 - "GET /api/v1/orders/fa81651f-a64e-4a39-a1fe-4f5bdf7eee8d HTTP/1.1" 403 Forbidden
+INFO:soa:service=Order Orchestrator correlation=reserve_reply_lost_after_commit method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:httpx:HTTP Request: GET http://127.0.0.1:60931/api/v1/inventory/reservations/9f4344f0-ccbe-46ed-9b46-006a2e72909b "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=reserve_reply_lost_after_commit method=POST path=/api/v1/orders/9f4344f0-ccbe-46ed-9b46-006a2e72909b/reconcile status=200
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders/9f4344f0-ccbe-46ed-9b46-006a2e72909b/reconcile HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=reserve_reply_lost_after_commit method=POST path=/api/v1/orders status=200
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=payment_reply_lost_after_charge method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:httpx:HTTP Request: GET http://127.0.0.1:60931/api/v1/payments/orders/58f3a8f8-edf6-4c8e-a0c6-5b02a2964457/verify "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=payment_reply_lost_after_charge method=POST path=/api/v1/orders/58f3a8f8-edf6-4c8e-a0c6-5b02a2964457/reconcile status=200
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders/58f3a8f8-edf6-4c8e-a0c6-5b02a2964457/reconcile HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=payment_reply_lost_after_charge method=POST path=/api/v1/orders status=200
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 503 Service Unavailable"
+INFO:soa:service=Order Orchestrator correlation=inventory_http503 method=POST path=/api/v1/orders status=201
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:httpx:HTTP Request: GET http://127.0.0.1:60931/api/v1/inventory/reservations/ee8904fa-626d-4d43-9cf2-82cd748cdad8 "HTTP/1.0 404 Not Found"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/reserve "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/payments/charge "HTTP/1.0 200 OK"
+INFO:httpx:HTTP Request: POST http://127.0.0.1:60931/api/v1/inventory/confirm "HTTP/1.0 200 OK"
+INFO:soa:service=Order Orchestrator correlation=inventory_http503 method=POST path=/api/v1/orders/ee8904fa-626d-4d43-9cf2-82cd748cdad8/reconcile status=200
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders/ee8904fa-626d-4d43-9cf2-82cd748cdad8/reconcile HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=inventory_http503 method=POST path=/api/v1/orders status=200
+INFO:     127.0.0.1:61386 - "POST /api/v1/orders HTTP/1.1" 200 OK
+INFO:soa:service=Order Orchestrator correlation=194e21c6-76fb-4e6a-bbdd-ab08e2057f55 method=GET path=/api/v1/orders status=200
+INFO:     127.0.0.1:61386 - "GET /api/v1/orders HTTP/1.1" 200 OK

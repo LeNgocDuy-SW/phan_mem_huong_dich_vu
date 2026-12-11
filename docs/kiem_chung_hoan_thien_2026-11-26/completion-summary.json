@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-26",
+  "unit_tests_passed": 92,
+  "http_scenarios_passed": 16,
+  "transport_recovery_passed": 3,
+  "collection_requests": 73,
+  "collection_assertions_passed": 225,
+  "native_flutter_tests_passed": 8,
+  "analysis_files": 14,
+  "analysis_findings": 0,
+  "docx_zip_and_xml_valid": true,
+  "docx_visual_pagination_checked": false,
+  "browser_e2e_verified": false,
+  "docker_postgres_verified": false,
+  "project_source_files_hashed": 50,
+  "current_default_ports": [
+    {
+      "service": "auth",
+      "port": 8000,
+      "running": false
+    },
+    {
+      "service": "inventory",
+      "port": 8001,
+      "running": false
+    },
+    {
+      "service": "order",
+      "port": 8002,
+      "running": false
+    },
+    {
+      "service": "payment",
+      "port": 8003,
+      "running": false
+    },
+    {
+      "service": "gateway",
+      "port": 8004,
+      "running": false
+    }
+  ]
+}

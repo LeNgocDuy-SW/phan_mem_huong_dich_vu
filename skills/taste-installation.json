@@ -1,0 +1,9 @@
+{
+  "name": "design-taste-frontend",
+  "version": "2.5.1",
+  "source": "taste-skill-main/taste-skill-main/skills/taste-skill",
+  "installation": "skills/design-taste-frontend",
+  "scope": "project via AGENTS.md; not globally installed",
+  "files_verified": 1631,
+  "skill_sha256": "0c7a5852a5217be79cab422c6d58329b776f0c25bd6da8a7a01707ce75be6206"
+}

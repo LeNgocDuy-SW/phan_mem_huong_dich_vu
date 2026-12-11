@@ -1,0 +1,296 @@
+{
+  "date": "2026-11-26",
+  "database": "isolated SQLite",
+  "ports": {
+    "auth": 63915,
+    "inventory": 63916,
+    "order": 63917,
+    "payment": 63918,
+    "gateway": 63919
+  },
+  "command": "existing tests/test_soa_scenarios.py; runtime URL remap only",
+  "health": "5/5 HTTP 200",
+  "initial_menu": [
+    {
+      "id": 1,
+      "name": "Phở bò",
+      "price": 75000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 2,
+      "name": "Cơm tấm",
+      "price": 60000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 3,
+      "name": "Burger bò",
+      "price": 69000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 4,
+      "name": "Khoai tây chiên",
+      "price": 29000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 5,
+      "name": "Trà đào",
+      "price": 35000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 6,
+      "name": "Kem vani",
+      "price": 25000,
+      "available_quantity": 30,
+      "version": 1
+    }
+  ],
+  "pytest_exit_code": 0,
+  "elapsed_seconds": 188.12,
+  "tests": [
+    {
+      "name": "test_invalid_login",
+      "seconds": "2.800",
+      "result": "passed"
+    },
+    {
+      "name": "test_missing_auth",
+      "seconds": "2.420",
+      "result": "passed"
+    },
+    {
+      "name": "test_rbac",
+      "seconds": "5.221",
+      "result": "passed"
+    },
+    {
+      "name": "test_internal_guard",
+      "seconds": "2.450",
+      "result": "passed"
+    },
+    {
+      "name": "test_stock",
+      "seconds": "5.202",
+      "result": "passed"
+    },
+    {
+      "name": "test_validation",
+      "seconds": "2.498",
+      "result": "passed"
+    },
+    {
+      "name": "test_idempotency_concurrent",
+      "seconds": "18.800",
+      "result": "passed"
+    },
+    {
+      "name": "test_failed_compensates",
+      "seconds": "18.006",
+      "result": "passed"
+    },
+    {
+      "name": "test_timeout_reconcile",
+      "seconds": "29.947",
+      "result": "passed"
+    },
+    {
+      "name": "test_kitchen_lifecycle",
+      "seconds": "22.793",
+      "result": "passed"
+    },
+    {
+      "name": "test_cancel_idempotent",
+      "seconds": "22.764",
+      "result": "passed"
+    },
+    {
+      "name": "test_last_portion_concurrency",
+      "seconds": "8.124",
+      "result": "passed"
+    },
+    {
+      "name": "test_correlation",
+      "seconds": "2.469",
+      "result": "passed"
+    },
+    {
+      "name": "test_ownership",
+      "seconds": "23.230",
+      "result": "passed"
+    },
+    {
+      "name": "test_reserve_atomic_rollback",
+      "seconds": "7.432",
+      "result": "passed"
+    },
+    {
+      "name": "test_reservation_replay_and_release_once",
+      "seconds": "13.128",
+      "result": "passed"
+    }
+  ],
+  "final_menu": [
+    {
+      "id": 1,
+      "name": "Phở bò",
+      "price": 75000,
+      "available_quantity": 96,
+      "version": 12
+    },
+    {
+      "id": 2,
+      "name": "Cơm tấm",
+      "price": 60000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 3,
+      "name": "Burger bò",
+      "price": 69000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 4,
+      "name": "Khoai tây chiên",
+      "price": 29000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 5,
+      "name": "Trà đào",
+      "price": 35000,
+      "available_quantity": 30,
+      "version": 1
+    },
+    {
+      "id": 6,
+      "name": "Kem vani",
+      "price": 25000,
+      "available_quantity": 0,
+      "version": 3
+    }
+  ],
+  "orders": [
+    {
+      "id": "2875084b-4310-481f-a0de-a14142167cfb",
+      "user_id": "customer1",
+      "table_number": 1,
+      "items": [
+        {
+          "item_id": 1,
+          "item_name": "Phở bò",
+          "quantity": 1,
+          "unit_price": 75000
+        }
+      ],
+      "total_amount": 75000,
+      "status": "CONFIRMED",
+      "payment_tx_id": "275056fa-a75d-4fc1-b45f-6426f36eb0db",
+      "correlation_id": "1a27d4e9-5b26-46ea-8ffa-868aa74b101a",
+      "created_at": "2026-11-26T01:30:07.659647+00:00"
+    },
+    {
+      "id": "7054e31b-9616-4d55-b24e-48f7fb7cd70d",
+      "user_id": "customer1",
+      "table_number": 1,
+      "items": [
+        {
+          "item_id": 1,
+          "item_name": "Phở bò",
+          "quantity": 1,
+          "unit_price": 75000
+        }
+      ],
+      "total_amount": 75000,
+      "status": "CONFIRMED",
+      "payment_tx_id": "86498bd3-1748-48de-b91c-ea6607222930",
+      "correlation_id": "7358c5d4-7dde-4c61-b7c8-83634af07de5",
+      "created_at": "2026-11-26T01:28:38.683904+00:00"
+    },
+    {
+      "id": "70d5c53d-59e1-4554-ae7c-6bbbce653c0d",
+      "user_id": "customer1",
+      "table_number": 1,
+      "items": [
+        {
+          "item_id": 1,
+          "item_name": "Phở bò",
+          "quantity": 1,
+          "unit_price": 75000
+        }
+      ],
+      "total_amount": 75000,
+      "status": "CANCELLED",
+      "payment_tx_id": "0ec29431-cca9-44eb-a777-b3c390bc3e9b",
+      "correlation_id": "9af22df6-fca8-4242-aa6c-92388d509b76",
+      "created_at": "2026-11-26T01:28:20.572785+00:00"
+    },
+    {
+      "id": "74a842a3-4d8f-4e95-a71a-cd37e2673acd",
+      "user_id": "customer1",
+      "table_number": 1,
+      "items": [
+        {
+          "item_id": 1,
+          "item_name": "Phở bò",
+          "quantity": 1,
+          "unit_price": 75000
+        }
+      ],
+      "total_amount": 75000,
+      "status": "COMPLETED",
+      "payment_tx_id": "0a304972-0d3a-4479-98ab-a827e981a7b9",
+      "correlation_id": "f24ec1b7-4f86-4eb0-bf3e-c1ea25c69dbf",
+      "created_at": "2026-11-26T01:29:05.877057+00:00"
+    },
+    {
+      "id": "a9673599-5ab2-45db-b9b1-1aedde23f7c7",
+      "user_id": "customer1",
+      "table_number": 1,
+      "items": [
+        {
+          "item_id": 1,
+          "item_name": "Phở bò",
+          "quantity": 1,
+          "unit_price": 75000
+        }
+      ],
+      "total_amount": 75000,
+      "status": "CONFIRMED",
+      "payment_tx_id": "0c2608c1-780e-4709-9d13-3a18929021d9",
+      "correlation_id": "b743dcfc-62a6-4b12-a7e3-e86e796820d4",
+      "created_at": "2026-11-26T01:27:59.535792+00:00"
+    },
+    {
+      "id": "c764166c-9d41-49fb-a68e-40977346850a",
+      "user_id": "customer1",
+      "table_number": 1,
+      "items": [
+        {
+          "item_id": 1,
+          "item_name": "Phở bò",
+          "quantity": 1,
+          "unit_price": 75000
+        }
+      ],
+      "total_amount": 75000,
+      "status": "CANCELLED",
+      "payment_tx_id": "f4e15f55-987a-4301-9877-c9133d86a87c",
+      "correlation_id": "e8932a03-f86a-422f-8b45-365935cc4a66",
+      "created_at": "2026-11-26T01:29:28.686454+00:00"
+    }
+  ],
+  "owned_processes_stopped": true
+}

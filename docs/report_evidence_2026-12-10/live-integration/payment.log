@@ -1,0 +1,39 @@
+INFO:     Started server process [8836]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:57175 (Press CTRL+C to quit)
+INFO:soa:service=Payment & Billing correlation=7d69d689-5d45-4da7-9e64-e928f4cfed84 method=GET path=/health status=200
+INFO:     127.0.0.1:57190 - "GET /health HTTP/1.1" 200 OK
+INFO:soa:service=Payment & Billing correlation=1520d766-3a8d-45a6-95cb-45b7a1d18fd2 method=GET path=/openapi.json status=200
+INFO:     127.0.0.1:57190 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=c046c59f-76c2-4e44-84c4-a8511de3ac5e method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:57213 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 402 Payment Required"
+INFO:soa:service=Payment & Billing correlation=a60c12b0-9c37-4478-a193-efa5bb79bfc4 method=POST path=/api/v1/payments/charge status=402
+INFO:     127.0.0.1:57224 - "POST /api/v1/payments/charge HTTP/1.1" 402 Payment Required
+INFO:soa:service=Payment & Billing correlation=449deff4-4488-4f33-8501-9e48863ae963 method=POST path=/api/v1/payments/charge status=504
+INFO:     127.0.0.1:57235 - "POST /api/v1/payments/charge HTTP/1.1" 504 Gateway Timeout
+INFO:httpx:HTTP Request: GET http://127.0.0.1:57176/transactions/e59abd9f-1585-4dbe-88b3-37d0fbabf995 "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=0ca61efd-0d77-4b3c-b3ad-8e53e3891396 method=GET path=/api/v1/payments/transactions/e59abd9f-1585-4dbe-88b3-37d0fbabf995/verify status=200
+INFO:     127.0.0.1:57241 - "GET /api/v1/payments/transactions/e59abd9f-1585-4dbe-88b3-37d0fbabf995/verify HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=ad2f613d-0dcd-485c-b857-63d2fbe781dd method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:57251 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=7ba126f3-bfed-44f2-a26f-049b7c600760 method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:57263 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=631d215a-dc8a-4ecb-bfa0-705699b13e11 method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:55568 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=reserve_reply_lost_after_commit method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:55593 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=payment_reply_lost_after_charge method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:55602 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK
+INFO:soa:service=Payment & Billing correlation=payment_reply_lost_after_charge method=GET path=/api/v1/payments/orders/0e17298a-ad4b-4032-9364-dc037779f709/verify status=200
+INFO:     127.0.0.1:55605 - "GET /api/v1/payments/orders/0e17298a-ad4b-4032-9364-dc037779f709/verify HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST http://127.0.0.1:57176/charge "HTTP/1.1 200 OK"
+INFO:soa:service=Payment & Billing correlation=inventory_http503 method=POST path=/api/v1/payments/charge status=200
+INFO:     127.0.0.1:55615 - "POST /api/v1/payments/charge HTTP/1.1" 200 OK

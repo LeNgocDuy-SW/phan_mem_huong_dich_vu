@@ -1,0 +1,1570 @@
+{
+  "collection": "Bếp Nhà — nghiệm thu SOA",
+  "runtime": "Custom Node compatibility runner (not Postman Runtime/Newman)",
+  "started_at": "2026-11-26T01:49:39.006Z",
+  "requests": [
+    {
+      "name": "profile · Đăng nhập khách",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 618,
+      "passed": true
+    },
+    {
+      "name": "profile · Xem hồ sơ gốc",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Chỉ trả thông tin công khai",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 18,
+      "passed": true
+    },
+    {
+      "name": "profile · Sửa họ tên",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã lưu họ tên",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 30,
+      "passed": true
+    },
+    {
+      "name": "profile · Khôi phục họ tên gốc",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã khôi phục tên gốc",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 32,
+      "passed": true
+    },
+    {
+      "name": "profile · Không tự cấp quyền bếp",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 422",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 422,
+      "elapsed_ms": 10,
+      "passed": true
+    },
+    {
+      "name": "profile · Đổi mật khẩu sai bị từ chối",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 400,
+      "elapsed_ms": 383,
+      "passed": true
+    },
+    {
+      "name": "profile · Xác minh JWT",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "JWT thuộc khách",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 11,
+      "passed": true
+    },
+    {
+      "name": "profile · Sai mật khẩu đăng nhập",
+      "folder": "01 · Xác thực và hồ sơ",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 401,
+      "elapsed_ms": 435,
+      "passed": true
+    },
+    {
+      "name": "normal · Đăng nhập khách",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 436,
+      "passed": true
+    },
+    {
+      "name": "normal · Kho trước",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 20,
+      "passed": true
+    },
+    {
+      "name": "normal · Tạo đơn NORMAL",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái CONFIRMED",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 14472,
+      "passed": true
+    },
+    {
+      "name": "normal · Kho sau (-1)",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng -1",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "normal · Tra cứu giữ kho",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Kho đã xác nhận",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 11,
+      "passed": true
+    },
+    {
+      "name": "normal · Tra cứu thanh toán theo đơn",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Thanh toán thành công",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "normal · Hủy đơn riêng",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hủy",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 2633,
+      "passed": true
+    },
+    {
+      "name": "normal · Kho sau (+0)",
+      "folder": "02 · Đặt món thành công",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng +0",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 11,
+      "passed": true
+    },
+    {
+      "name": "failure · Đăng nhập khách",
+      "folder": "03 · Thanh toán lỗi và bù trừ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 327,
+      "passed": true
+    },
+    {
+      "name": "failure · Kho trước",
+      "folder": "03 · Thanh toán lỗi và bù trừ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 11,
+      "passed": true
+    },
+    {
+      "name": "failure · Tạo đơn FAIL",
+      "folder": "03 · Thanh toán lỗi và bù trừ",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái CANCELLED",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 12432,
+      "passed": true
+    },
+    {
+      "name": "failure · Kho sau (+0)",
+      "folder": "03 · Thanh toán lỗi và bù trừ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng +0",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 15,
+      "passed": true
+    },
+    {
+      "name": "failure · Kho đã được trả",
+      "folder": "03 · Thanh toán lỗi và bù trừ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Chỉ hoàn kho sau lỗi xác định",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "failure · Giao dịch thất bại được lưu",
+      "folder": "03 · Thanh toán lỗi và bù trừ",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "FAILED được lưu",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 21,
+      "passed": true
+    },
+    {
+      "name": "timeout · Đăng nhập khách",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 334,
+      "passed": true
+    },
+    {
+      "name": "timeout · Kho trước",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 9,
+      "passed": true
+    },
+    {
+      "name": "timeout · Tạo đơn TIMEOUT",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái PAYMENT_UNKNOWN",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 14115,
+      "passed": true
+    },
+    {
+      "name": "timeout · Kho sau (-1)",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng -1",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 18,
+      "passed": true
+    },
+    {
+      "name": "timeout · Tra cứu đến khi rõ kết quả",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Phản hồi đối soát ban đầu hợp lệ",
+          "passed": true
+        },
+        {
+          "name": "Đối soát cuối cùng CONFIRMED, không charge lại",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 8814,
+      "passed": true
+    },
+    {
+      "name": "timeout · Xác nhận trạng thái đơn sau đối soát",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đơn đã xác nhận",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 16,
+      "passed": true
+    },
+    {
+      "name": "timeout · Hủy đơn riêng",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hủy",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 3012,
+      "passed": true
+    },
+    {
+      "name": "timeout · Kho sau (+0)",
+      "folder": "04 · Timeout và đối soát có giới hạn",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng +0",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 15,
+      "passed": true
+    },
+    {
+      "name": "cancel · Đăng nhập khách",
+      "folder": "05 · Hủy trước chế biến và chống hủy lặp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 378,
+      "passed": true
+    },
+    {
+      "name": "cancel · Kho trước",
+      "folder": "05 · Hủy trước chế biến và chống hủy lặp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 11,
+      "passed": true
+    },
+    {
+      "name": "cancel · Tạo đơn NORMAL",
+      "folder": "05 · Hủy trước chế biến và chống hủy lặp",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái CONFIRMED",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 16924,
+      "passed": true
+    },
+    {
+      "name": "cancel · Hủy đơn riêng",
+      "folder": "05 · Hủy trước chế biến và chống hủy lặp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hủy",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 2811,
+      "passed": true
+    },
+    {
+      "name": "cancel · Hủy lại không hoàn kho trùng",
+      "folder": "05 · Hủy trước chế biến và chống hủy lặp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hủy",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "cancel · Kho sau (+0)",
+      "folder": "05 · Hủy trước chế biến và chống hủy lặp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng +0",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 18,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Đăng nhập khách",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 359,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Đăng nhập bếp",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò KITCHEN",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 357,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Kho trước",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 10,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Tạo đơn NORMAL",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái CONFIRMED",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 14220,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Bắt đầu chế biến",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đang chế biến",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 33,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Khách không thể hủy khi đang chế biến",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 400,
+      "elapsed_ms": 12,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Không được nhảy lùi trạng thái",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 400,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Hoàn tất",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hoàn tất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 32,
+      "passed": true
+    },
+    {
+      "name": "kitchen · Kho sau (-1)",
+      "folder": "06 · Quy trình bếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng -1",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 20,
+      "passed": true
+    },
+    {
+      "name": "idem · Đăng nhập khách",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 332,
+      "passed": true
+    },
+    {
+      "name": "idem · Kho trước",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 10,
+      "passed": true
+    },
+    {
+      "name": "idem · Tạo đơn NORMAL",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái CONFIRMED",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 14234,
+      "passed": true
+    },
+    {
+      "name": "idem · Gửi lại giữ nguyên key và payload",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Cùng mã đơn",
+          "passed": true
+        },
+        {
+          "name": "Cùng mã giao dịch",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 22,
+      "passed": true
+    },
+    {
+      "name": "idem · Kho sau (-1)",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng -1",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 14,
+      "passed": true
+    },
+    {
+      "name": "idem · Đổi payload cùng key bị từ chối",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 409",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 409,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "idem · Hủy đơn riêng",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hủy",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 2687,
+      "passed": true
+    },
+    {
+      "name": "idem · Kho sau (+0)",
+      "folder": "07 · Cùng key không tạo đơn hoặc thu tiền trùng",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng +0",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 11,
+      "passed": true
+    },
+    {
+      "name": "security · Đăng nhập khách",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 339,
+      "passed": true
+    },
+    {
+      "name": "security · Tạo đơn NORMAL",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Trạng thái CONFIRMED",
+          "passed": true
+        },
+        {
+          "name": "Có mã đơn riêng cho kịch bản",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 14559,
+      "passed": true
+    },
+    {
+      "name": "security · Thiếu JWT",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 401,
+      "elapsed_ms": 12,
+      "passed": true
+    },
+    {
+      "name": "security · Khách không sửa kho",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 403,
+      "elapsed_ms": 20,
+      "passed": true
+    },
+    {
+      "name": "security · Không gọi API nội bộ thiếu token",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 403,
+      "elapsed_ms": 10,
+      "passed": true
+    },
+    {
+      "name": "security · Tạo khách thứ hai",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đăng ký không tự có quyền bếp",
+          "passed": true
+        }
+      ],
+      "http_status": 201,
+      "elapsed_ms": 397,
+      "passed": true
+    },
+    {
+      "name": "security · Đăng nhập khách thứ hai",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 327,
+      "passed": true
+    },
+    {
+      "name": "security · Không đọc đơn người khác",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 403,
+      "elapsed_ms": 12,
+      "passed": true
+    },
+    {
+      "name": "security · Không hủy đơn người khác",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 403,
+      "elapsed_ms": 8,
+      "passed": true
+    },
+    {
+      "name": "security · Không đối soát đơn người khác",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        }
+      ],
+      "http_status": 403,
+      "elapsed_ms": 9,
+      "passed": true
+    },
+    {
+      "name": "security · Danh sách chỉ có đơn chính chủ",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Không rò đơn của khách đầu tiên",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 12,
+      "passed": true
+    },
+    {
+      "name": "security · Hủy đơn riêng",
+      "folder": "08 · Phân quyền, nội bộ và chủ sở hữu",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đã hủy",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 2806,
+      "passed": true
+    },
+    {
+      "name": "reservation · Đăng nhập khách",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Đúng vai trò CUSTOMER",
+          "passed": true
+        },
+        {
+          "name": "Có access token",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 329,
+      "passed": true
+    },
+    {
+      "name": "reservation · Kho trước",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Món thử tồn tại và đủ suất",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 15,
+      "passed": true
+    },
+    {
+      "name": "reservation · Giữ kho trực tiếp",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "RESERVED",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 31,
+      "passed": true
+    },
+    {
+      "name": "reservation · Gửi lại giữ kho không trừ trùng",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Vẫn RESERVED",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 16,
+      "passed": true
+    },
+    {
+      "name": "reservation · Kho sau (-1)",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng -1",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 13,
+      "passed": true
+    },
+    {
+      "name": "reservation · Trả kho",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "RELEASED",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 28,
+      "passed": true
+    },
+    {
+      "name": "reservation · Trả kho lần hai không cộng trùng",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Vẫn RELEASED",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 16,
+      "passed": true
+    },
+    {
+      "name": "reservation · Kho sau (+0)",
+      "folder": "09 · Kho tái sử dụng và API nội bộ trực tiếp",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Có mã truy vết",
+          "passed": true
+        },
+        {
+          "name": "Tồn kho thay đổi đúng +0",
+          "passed": true
+        }
+      ],
+      "http_status": 200,
+      "elapsed_ms": 12,
+      "passed": true
+    }
+  ],
+  "failures": 0,
+  "finished_at": "2026-11-26T01:51:48.845Z",
+  "selected_requests": 73,
+  "completed_requests": 73,
+  "assertions": 225,
+  "passed_assertions": 225
+}

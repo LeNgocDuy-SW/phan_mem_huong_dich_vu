@@ -1,0 +1,14 @@
+{
+  "lib\\api_client.dart": "6d498f3155b7490c82dfc04bcb63bd32fadb6f44b89c1cea2fbc2e3b0f612d0a",
+  "lib\\auth_view.dart": "cd0cb03210ee234abf42ebee777945a96aa5ae67de37e1c6cef89d867207a89b",
+  "lib\\cart_view.dart": "963270cf51c8017acf359a11cc247a6050fc6a58069f069b97ca93e9b858aa85",
+  "lib\\entry_widgets.dart": "0971a794f39555420ebf5d17208b91e5b2ac629a9241b298e291cec772a34951",
+  "lib\\food_home.dart": "f617a4349e94860eab372d2f90b6ab6862abdc65796395ea1e36a9518428ba8e",
+  "lib\\main.dart": "d2357658a0db13655281cd3d5bc2488420c1793e3834377a8772ea4252c27997",
+  "lib\\orders_view.dart": "6bee5087ddde17a1d3ff4e28db6cca175d385421b144206db057671c1d49349e",
+  "lib\\profile_view.dart": "c845e6b02c7b5228d15f2b0b728a3e2016effb74b3f7d56bd30b1a80d2eb029f",
+  "lib\\stock_view.dart": "040b855f0bab546a45e27a7d6797033eb543f890c7b4be718cf0296b86e6e1b6",
+  "lib\\ui_kit.dart": "db91fe889d12d935a33d697a616aca3c059df51e3075adc230ef02fb083e0f48",
+  "lib\\welcome_view.dart": "6b5443aa615478c6b8de3830b3abd971bea99b677fd5031cfba536accaa834aa",
+  "pubspec.yaml": "3f327feef3c983d369d8c3f264b26944fbd5a394c8b79cc92829aec74167a7bb"
+}

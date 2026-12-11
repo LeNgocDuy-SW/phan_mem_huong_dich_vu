@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:8080/",
+ "root": null,
+ "kind": "place",
+ "category": "restaurant ordering app",
+ "primary": "Đặt món",
+ "rounds": 3,
+ "start": "2026-11-16T13:56:13.920Z",
+ "by": "gate.mjs --start"
+}

@@ -1,0 +1,347 @@
+[
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.7. Mô tả ca sử dụng của khách hàng"
+  },
+  {
+    "type": "p",
+    "text": "Tác nhân Khách (CUSTOMER) là người đã đăng nhập bằng tài khoản khách. Trước khi đăng nhập, người dùng có thể đi từ màn hình chào mừng đến đăng nhập hoặc đăng ký. Tài khoản đăng ký mới mặc định nhận vai trò CUSTOMER; người dùng không tự cấp quyền KITCHEN. Sau xác thực, ứng dụng lấy dữ liệu thực đơn, đơn hàng, hồ sơ và bàn qua API. Đây là một phiên làm việc với backend, không phải giao diện tự nắm quyền quyết định giá hoặc tồn kho."
+  },
+  {
+    "type": "heading",
+    "level": 3,
+    "text": "1.7.1. Chọn món và tạo đơn"
+  },
+  {
+    "type": "p",
+    "text": "Mục tiêu ca sử dụng là gửi một yêu cầu đặt món cho một bàn khi món còn suất và ghi nhận được kết quả xử lý. Khách xem món, giá và số lượng khả dụng, có thể mở chi tiết món, thêm món vào giỏ, điều chỉnh số lượng và chọn một bàn có thể đặt. Ứng dụng kiểm tra một số điều kiện để phản hồi nhanh, chẳng hạn không tăng số lượng vượt mức đã tải về. Đây chỉ là hỗ trợ giao diện: khi gửi đơn, Inventory kiểm tra lại lượng hàng hiện hành và tính giá từ dữ liệu do service sở hữu."
+  },
+  {
+    "type": "p",
+    "text": "Khi xác nhận, client gửi table_number và các cặp item_id, quantity đến Order, kèm JWT, X-Idempotency-Key và X-Correlation-ID. Order xác định chủ thể từ token, xác nhận điều kiện bàn và giữ claim chống lặp. Sau đó Order gọi Inventory.reserve; Inventory kiểm tra tất cả dòng món trong một transaction, giữ suất nếu đủ và trả snapshot món cùng tổng tiền. Order lưu snapshot vào đơn rồi yêu cầu Payment tạo giao dịch. Chỉ sau khi nhận kết quả thành công và Inventory.confirm hoàn tất, đơn mới chuyển CONFIRMED. Phản hồi HTTP 201 khi tạo endpoint không tự chứng minh rằng nghiệp vụ đã thanh toán thành công; ứng dụng phải đọc trạng thái của đơn."
+  },
+  {
+    "type": "p",
+    "text": "Nếu thanh toán bị từ chối rõ ràng, Order yêu cầu Inventory.release để hoàn suất đã giữ và đưa đơn sang CANCELLED khi bước bù trừ được xác nhận. Nếu lời gọi timeout hoặc phản hồi mất sau khi service phụ thuộc đã ghi dữ liệu, Order không được suy ra rằng chưa có tác động. Đơn được lưu ở trạng thái chưa rõ phù hợp với bước xử lý; khách xem đơn và dùng thao tác kiểm tra lại. Client không tạo idempotency key mới cho cùng một ý định đặt món khi kết quả cũ chưa rõ. Cùng key và payload cho phép nhận lại kết quả hiện có; cùng key nhưng payload khác nhau là xung đột, không phải đơn thứ hai."
+  },
+  {
+    "type": "heading",
+    "level": 3,
+    "text": "1.7.2. Theo dõi, hủy và đối soát đơn"
+  },
+  {
+    "type": "p",
+    "text": "Khách xem các đơn thuộc tài khoản của mình, dòng món, tổng tiền và trạng thái. Với đơn CONFIRMED, khách có thể yêu cầu hủy trước khi bếp bắt đầu chế biến; giao diện xác nhận lại thao tác và nêu rõ bản demo hoàn suất ăn chứ chưa có hoàn tiền. Nếu đơn đã PREPARING hoặc COMPLETED, thao tác hủy không còn hợp lệ. Với PENDING, INVENTORY_UNKNOWN, PAYMENT_UNKNOWN hoặc trạng thái cần bù trừ, ứng dụng hiển thị thông tin hướng dẫn và nút kiểm tra kết quả theo đúng tình huống. Việc kiểm tra là lời gọi đối soát tới Order, không phải tạo thêm một đơn hay giao dịch mới."
+  },
+  {
+    "type": "p",
+    "text": "Một bàn có thể được dùng để gọi thêm nếu các điều kiện sở hữu và trạng thái trong Order cho phép. Bản đồ 100 bàn là phạm vi demo trong ứng dụng, không phải khảo sát mặt bằng nhà hàng. API danh sách bàn chỉ trả thông tin tổng hợp cần cho việc chọn bàn; không tiết lộ định danh hoặc chi tiết đơn của khách khác. Nếu dữ liệu bàn chưa tải được, giao diện không coi bàn đó là có thể đặt. Khi đăng xuất, giỏ phiên hiện tại bị xóa sau xác nhận; các đơn đã gửi vẫn được lưu trên tài khoản."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.8. Mô tả ca sử dụng của nhân viên bếp"
+  },
+  {
+    "type": "p",
+    "text": "Tác nhân Bếp (KITCHEN) đăng nhập bằng tài khoản được cấp sẵn trong dữ liệu demo. Từ giao diện, bếp xem hàng đợi đơn, phân biệt đơn đã xác nhận, đang chế biến và hoàn tất; thao tác của bếp không thay thế bước thanh toán hoặc quyết định quyền sở hữu của khách. Bếp có thể chuyển một đơn CONFIRMED sang PREPARING rồi từ PREPARING sang COMPLETED. Backend kiểm tra vai trò và trạng thái hiện tại, vì vậy việc gửi trạng thái không hợp lệ hoặc cố chuyển một đơn chưa xác nhận không được chấp nhận."
+  },
+  {
+    "type": "p",
+    "text": "Trong quản lý kho suất ăn, bếp xem danh mục món và lượng khả dụng, nhập lượng mới rồi gửi PATCH đến Inventory. Service kiểm tra giới hạn, lưu thay đổi và tiếp tục là nguồn dữ liệu về tồn kho. Thay đổi tồn không sửa lại snapshot giá, món và số lượng của những đơn đã tạo. Trong quản lý bàn, bếp có thể đánh dấu bàn đang dùng hoặc xác nhận trả bàn về EMPTY; thao tác trả bàn bị từ chối khi còn đơn chưa kết thúc, đang xử lý, đang đối soát hoặc chưa hoàn tất việc hủy. Giao diện cung cấp nút cập nhật, trạng thái bận và thông báo lỗi để nhân viên biết khi dữ liệu chưa được tải hoặc cập nhật."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Ca sử dụng",
+      "Tiền điều kiện và thao tác chính",
+      "Kết quả cần quan sát"
+    ],
+    "rows": [
+      [
+        "UC-CUS-01: Đăng nhập và duyệt thực đơn",
+        "Người dùng nhập thông tin tài khoản hợp lệ; ứng dụng gọi Auth rồi tải menu và các dữ liệu liên quan.",
+        "Phiên nhận đúng vai trò; giao diện hiển thị chức năng tương ứng. Tài khoản sai bị từ chối; khách không thể tự đăng ký vai trò bếp."
+      ],
+      [
+        "UC-CUS-02: Tạo đơn tại bàn",
+        "Khách chọn bàn, thêm ít nhất một món còn suất và gửi xác nhận với key chống lặp.",
+        "Một đơn gắn đúng chủ/bàn được tạo; tiền và snapshot món lấy từ Inventory; lượng kho không âm; kết quả đọc theo trạng thái đơn."
+      ],
+      [
+        "UC-CUS-03: Xem và xử lý đơn",
+        "Khách mở danh sách của mình; với đơn đủ điều kiện thì xác nhận hủy, với kết quả chưa rõ thì yêu cầu đối soát.",
+        "Không thấy hoặc sửa đơn khách khác; hủy chỉ đúng trạng thái; đối soát không tạo giao dịch mới."
+      ],
+      [
+        "UC-KIT-01: Tiếp nhận và hoàn tất món",
+        "Nhân viên bếp đăng nhập, chọn đơn CONFIRMED rồi cập nhật PREPARING và COMPLETED theo thứ tự.",
+        "Trạng thái cập nhật bền; đơn không hủy được sau khi chế biến bắt đầu; khách theo dõi cùng trạng thái."
+      ],
+      [
+        "UC-KIT-02: Điều chỉnh kho và bàn",
+        "Nhân viên sửa số suất hoặc cập nhật trạng thái bàn; hệ thống kiểm tra quyền và các đơn đang liên quan.",
+        "Thay đổi được lưu qua service tương ứng; khách khác không thể thực hiện thao tác bếp; bàn có đơn chưa kết thúc không thể trả."
+      ]
+    ]
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.9. Yêu cầu chức năng và cách nhận biết"
+  },
+  {
+    "type": "p",
+    "text": "Các yêu cầu dưới đây chuyển bài toán thành hành vi có thể kiểm tra. Mã yêu cầu dùng để liên kết phần phân tích với hợp đồng API, giao diện và ca kiểm thử. Chúng mô tả phạm vi có trong dự án, không phải cam kết cho chức năng chưa triển khai."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Mã",
+      "Yêu cầu",
+      "Cách kiểm tra"
+    ],
+    "rows": [
+      [
+        "FR-01",
+        "Hệ thống đăng ký khách, đăng nhập và xác thực phiên; đăng ký công khai luôn tạo CUSTOMER.",
+        "Đăng nhập đúng trả JWT; thiếu/sai token bị từ chối; yêu cầu tự gán role bị từ chối."
+      ],
+      [
+        "FR-02",
+        "Khách xem thực đơn, chi tiết món, giá và tồn kho hiện tại.",
+        "GET menu trả danh sách có tên, giá, lượng khả dụng; giao diện không dùng giá người dùng nhập để tính đơn."
+      ],
+      [
+        "FR-03",
+        "Khách quản lý số lượng món trong giỏ và chọn bàn có thể đặt.",
+        "Kiểm thử thao tác tăng/giảm, giới hạn số lượng và từ chối bàn đã bị khách khác chiếm hoặc chưa tải được."
+      ],
+      [
+        "FR-04",
+        "Khách tạo đơn bằng danh sách món và bàn; Order phối hợp giữ kho, thanh toán và xác nhận.",
+        "Đối chiếu request/response, trạng thái Order, tồn kho và transaction liên quan sau kịch bản bình thường."
+      ],
+      [
+        "FR-05",
+        "Hệ thống ngăn hiệu ứng đặt hàng lặp bằng key và cùng payload.",
+        "Gửi đồng thời hoặc gửi lại cùng key cho cùng chủ thể trả cùng kết quả; đổi payload với key cũ bị 409."
+      ],
+      [
+        "FR-06",
+        "Khách chỉ xem, hủy hoặc đối soát đơn của chính mình.",
+        "Token của khách thứ hai không đọc hoặc thao tác được đơn chủ thể thứ nhất."
+      ],
+      [
+        "FR-07",
+        "Khách theo dõi trạng thái; đơn được hủy khi đủ điều kiện và đối soát khi kết quả chưa rõ.",
+        "Hủy CONFIRMED trả kho một lần; PREPARING/COMPLETED không thể hủy; reconcile dùng lại định danh nghiệp vụ."
+      ],
+      [
+        "FR-08",
+        "Bếp cập nhật vòng đời đơn theo hai chuyển trạng thái cho phép.",
+        "KITCHEN thực hiện CONFIRMED → PREPARING → COMPLETED; role khác hoặc cạnh trạng thái không hợp lệ bị từ chối."
+      ],
+      [
+        "FR-09",
+        "Bếp cập nhật số suất và trạng thái bàn.",
+        "CUSTOMER bị từ chối; giá trị tồn ngoài giới hạn hoặc trả bàn khi có đơn còn hiệu lực không được lưu."
+      ],
+      [
+        "FR-10",
+        "Hệ thống duy trì mã tương quan xuyên lời gọi để hỗ trợ tra log.",
+        "Gửi X-Correlation-ID được phản hồi và truyền trong lời gọi phụ thuộc; correlation không thay idempotency key."
+      ],
+      [
+        "FR-11",
+        "Hệ thống hỗ trợ cập nhật hồ sơ, đổi mật khẩu và đăng xuất.",
+        "Chỉ trường họ tên được sửa; mật khẩu hiện tại và xác nhận mật khẩu được kiểm tra; thao tác yêu cầu xác thực."
+      ]
+    ]
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.10. Yêu cầu phi chức năng và tiêu chí xác minh"
+  },
+  {
+    "type": "p",
+    "text": "Trong phạm vi đồ án, yêu cầu phi chức năng được đặt dưới dạng tiêu chí quan sát hoặc kiểm thử, không gán số liệu hiệu năng hay mức sẵn sàng chưa đo. Chẳng hạn, tính đúng đắn được kiểm tra qua các invariant và trạng thái; an toàn được kiểm tra bằng phản hồi quyền; giao diện được kiểm tra ở các độ rộng đã nêu trong hồ sơ. Các tiêu chí này giúp nghiệm thu có cơ sở nhưng không thay cho một thử nghiệm tải, đánh giá bảo mật độc lập hoặc triển khai sản xuất."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Mã",
+      "Thuộc tính",
+      "Tiêu chí có thể xác minh trong dự án"
+    ],
+    "rows": [
+      [
+        "NFR-01",
+        "Toàn vẹn tồn kho",
+        "Một lần giữ nhiều món là nguyên tử; nếu một món không đủ thì các thay đổi cùng lần được rollback; available_quantity không âm. Kiểm tra bằng trước/sau tồn kho và kết quả request."
+      ],
+      [
+        "NFR-02",
+        "An toàn khi gửi lặp",
+        "Cùng user, key và payload không tạo thêm Order/Payment effect; release không cộng kho hai lần. Kiểm tra bản ghi nghiệp vụ và phản hồi replay."
+      ],
+      [
+        "NFR-03",
+        "Nhất quán phân tán có kiểm soát",
+        "Lỗi sau commit hoặc timeout được phân biệt với thất bại nghiệp vụ; trạng thái unknown được giữ đến khi lookup/reconcile có căn cứ. Không đánh dấu hoàn kho chỉ vì không nhận phản hồi."
+      ],
+      [
+        "NFR-04",
+        "Phân quyền và riêng tư",
+        "Endpoint kiểm tra JWT, role và quyền sở hữu đơn ở server; API nội bộ yêu cầu token nội bộ. GET bàn không lộ user hay order của người khác."
+      ],
+      [
+        "NFR-05",
+        "Truy vết vận hành",
+        "Một correlation ID có thể được tìm trong response và log các service đã gọi; health endpoint xác nhận tiến trình phản hồi, không được hiểu là chứng nhận toàn hệ thống sẵn sàng."
+      ],
+      [
+        "NFR-06",
+        "Khả năng tương thích hợp đồng",
+        "OpenAPI của từng service công bố route, đầu vào, đầu ra, header và quyền; kiểm thử hợp đồng đối chiếu schema với response thật trong service test."
+      ],
+      [
+        "NFR-07",
+        "Khả năng sử dụng giao diện",
+        "Nhãn hành động tiếng Việt có nghĩa, trạng thái bận/lỗi có thông báo; responsive và reduced-motion được kiểm tra ở các kích thước ghi trong hồ sơ Flutter. Ảnh harness không được coi là browser E2E."
+      ],
+      [
+        "NFR-08",
+        "Dễ chạy lại trong phạm vi demo",
+        "Launcher xác nhận health trước khi báo chạy; dữ liệu kiểm thử mới dùng phiên DB riêng; script reset không ghi đè thư mục đã tồn tại. Chưa có tiêu chí uptime production."
+      ]
+    ]
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.11. Phân tích quy trình trước và sau khi áp dụng hệ thống"
+  },
+  {
+    "type": "p",
+    "text": "Để phân tích tác động, báo cáo dùng một kịch bản nghiệp vụ minh họa: khách gọi món tại bàn, kho xác nhận suất, giao dịch được xử lý rồi bếp tiếp nhận. Cột “trước” dưới đây mô tả rủi ro có thể xuất hiện nếu mỗi khâu dùng danh sách và cập nhật riêng hoặc nếu hệ thống không có cơ chế điều phối; đây không phải kết quả quan sát hay số liệu khảo sát một nhà hàng. Cột “sau” đối chiếu các hành vi đã hiện thực trong repository."
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Điểm trong quy trình",
+      "Rủi ro trong kịch bản chưa có điều phối",
+      "Cách xử lý trong sản phẩm"
+    ],
+    "rows": [
+      [
+        "Khách chọn món",
+        "Giá, số lượng và tình trạng món có thể được hiển thị hoặc ghi ở nhiều nơi, dẫn đến các phiên nhìn thấy dữ liệu khác nhau.",
+        "Inventory sở hữu menu và số suất; Flutter đọc API và Inventory kiểm tra lại khi reserve. Order chụp snapshot món/giá cho đơn."
+      ],
+      [
+        "Khách xác nhận đơn",
+        "Bấm lại khi chậm phản hồi có thể tạo nhiều yêu cầu hoặc khó biết kết quả lần đầu.",
+        "Order claim theo chủ thể và idempotency key; cùng payload replay cùng kết quả; khác payload cùng key bị xung đột."
+      ],
+      [
+        "Giữ suất và thanh toán",
+        "Kho có thể đã thay đổi dù phía khách nhận lỗi; thất bại ở thanh toán sau bước giữ suất có thể để suất bị khóa.",
+        "Order điều phối Inventory và Payment; lỗi thanh toán rõ ràng dẫn đến release chống lặp; phản hồi chưa rõ được lưu và tra cứu."
+      ],
+      [
+        "Đưa đơn vào bếp",
+        "Khách và bếp có thể sử dụng quy tắc trạng thái không thống nhất hoặc nhầm đơn đã thanh toán với đơn chưa xác nhận.",
+        "Order lưu trạng thái dùng chung; khách và KITCHEN có thao tác riêng; backend giới hạn chuyển trạng thái hợp lệ."
+      ],
+      [
+        "Quản lý bàn và truy vết",
+        "Hai lượt có thể chọn cùng bàn; khi có sự cố khó nối hoạt động của các thành phần liên quan.",
+        "Order khóa/tổng hợp claim bàn trong quy trình; API trả trạng thái không lộ dữ liệu cá nhân; correlation ID hỗ trợ nối log."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Phần “sau” là đối chiếu với năng lực hiện có, không đồng nghĩa mọi sự cố tự phục hồi. Các thao tác kiểm tra lại do client/người vận hành kích hoạt; dự án chưa có worker phục hồi nền, thanh toán thật hoặc quy trình hoàn tiền. Hệ thống dùng API và trạng thái để kiểm soát một số kết quả không chắc chắn, nhưng trường hợp tiến trình chết hoặc dữ liệu cũ thiếu thông tin vẫn có thể cần xử lý thủ công."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.12. Ma trận vấn đề, tác động và lựa chọn kiến trúc"
+  },
+  {
+    "type": "table",
+    "headers": [
+      "Vấn đề nghiệp vụ",
+      "Tác động nếu xử lý không nhất quán",
+      "Năng lực / dịch vụ liên quan",
+      "Lý do SOA phù hợp"
+    ],
+    "rows": [
+      [
+        "Cạnh tranh suất cuối",
+        "Bán vượt khả năng phục vụ hoặc số lượng tồn không khớp.",
+        "Inventory kiểm tra phiên bản và lượng khả dụng trong transaction; Order nhận kết quả giữ.",
+        "Quy tắc cập nhật kho được đóng gói ở service sở hữu tồn, không lặp lại trong từng client."
+      ],
+      [
+        "Request tạo đơn gửi lại",
+        "Đơn hoặc lần charge có thể bị nhân đôi khi phản hồi đầu bị mất.",
+        "Order giữ idempotency claim theo user/key và hash payload; Payment giới hạn một transaction theo order_id.",
+        "Hợp đồng API cho phép client và service nội bộ thử lại có định danh, thay vì tự thao tác trực tiếp với DB."
+      ],
+      [
+        "Thanh toán thất bại sau khi giữ kho",
+        "Suất đã giữ nhưng đơn không thể tiếp tục bán, hoặc thao tác hoàn kho có thể lặp.",
+        "Order điều phối bù trừ; Inventory.release có trạng thái chống hoàn hai lần.",
+        "Phân chia trách nhiệm rõ: Order quản lý tiến trình, Inventory chỉ thay đổi lượng kho."
+      ],
+      [
+        "Mất phản hồi reserve/charge",
+        "Khách hoặc bếp có thể kết luận nhầm trạng thái và thực hiện thao tác sai.",
+        "Order lưu workflow_step, requested_items và trạng thái unknown; gọi lookup/reconcile theo order_id hoặc tx_id.",
+        "Mỗi service cung cấp API tra cứu dữ liệu mình sở hữu; client không cần biết schema DB của service phụ thuộc."
+      ],
+      [
+        "Khác vai trò và phạm vi dữ liệu",
+        "Khách có thể thao tác trên đơn/bàn của người khác hoặc làm thay đổi trạng thái bếp.",
+        "Auth cấp JWT; Order/Inventory kiểm tra role và chủ thể; API nội bộ dùng X-Internal-Token.",
+        "Các hợp đồng tách người dùng khỏi endpoint nội bộ; quyền được thực thi ở ranh giới service."
+      ],
+      [
+        "Thay đổi cách tích hợp cổng thanh toán",
+        "Quy tắc giao dịch có thể lan sang toàn bộ đơn hàng và tồn kho nếu phụ thuộc trực tiếp.",
+        "Payment làm adapter gọi Mock Gateway và lưu/tra transaction; Order chỉ gọi hợp đồng Payment.",
+        "Ranh giới API giới hạn phần chịu ảnh hưởng khi thay adapter, dù Gateway của dự án hiện vẫn là mô phỏng."
+      ]
+    ]
+  },
+  {
+    "type": "p",
+    "text": "Ma trận liên kết lựa chọn SOA với quyền sở hữu dữ liệu, hợp đồng API và việc dùng lại Inventory. Tách dịch vụ cũng làm tăng số tiến trình, hợp đồng cần quản lý và điểm có thể timeout. Lợi ích phụ thuộc vào việc giữ đúng ranh giới nghiệp vụ và khả năng vận hành các tiến trình đó."
+  },
+  {
+    "type": "heading",
+    "level": 2,
+    "text": "1.13. Phạm vi, ngoài phạm vi và giả định phân tích"
+  },
+  {
+    "type": "p",
+    "text": "Phạm vi chức năng gồm tài khoản và phân quyền cơ bản; thực đơn và tồn suất; chọn bàn; tạo, xem, hủy đủ điều kiện và đối soát đơn; thanh toán giả lập; quy trình bếp; thông báo giả lập; hồ sơ; API hợp đồng và launcher demo. Ba service nghiệp vụ được phân tích là Inventory, Order và Payment. Auth và Mock Gateway là thành phần hỗ trợ. Giao diện Flutter là client cho khách và bếp; dịch vụ bếp riêng không tồn tại trong mã nguồn."
+  },
+  {
+    "type": "p",
+    "text": "Ngoài phạm vi đã hiện thực có thanh toán tiền thật, hoàn tiền, cổng ngân hàng/thẻ đang hoạt động, giao thông báo thật, ứng dụng quản trị đa cửa hàng, cấu hình sơ đồ mặt bằng thực, phân ca nhân viên, đặt bàn trước, tính phí phục vụ, tích hợp kế toán hoặc tự động khôi phục nền. Một số cấu hình có thể chuẩn bị cho phát triển sau, nhưng không được coi là chức năng hoàn thành chỉ vì tên service hoặc tệp triển khai có đề cập."
+  },
+  {
+    "type": "p",
+    "text": "Các giả định dùng trong phân tích gồm: mỗi request khách gắn một danh tính đã xác thực; giá trị món do Inventory quản lý; trạng thái đơn được Order quản lý; trạng thái transaction thuộc Payment; một kết quả timeout không chứng minh service nhận chưa commit; và phép thử dùng dữ liệu demo, không đại diện lưu lượng hoặc quy mô thương mại. Trước khi đưa vào sử dụng tại cơ sở thật, cần xác nhận quy tắc thanh toán, thời điểm cho phép hủy, quy trình trả bàn, quyền của nhân viên, phương thức xử lý dữ liệu cá nhân và mục tiêu hiệu năng với đơn vị vận hành. Những mục này cần được đặc tả từ yêu cầu thực tế, không thể suy ra chỉ từ các giá trị seed."
+  },
+  {
+    "type": "p",
+    "text": "Như vậy, kết quả khảo sát trong chương này là khảo sát hiện trạng phần mềm và phân tích kịch bản nghiệp vụ, không phải khảo sát định lượng ngoài thực địa. Các ca sử dụng và yêu cầu được dùng làm đầu vào cho ranh giới dịch vụ, hợp đồng API, trạng thái quy trình và kế hoạch kiểm thử ở các chương tiếp theo."
+  }
+]
